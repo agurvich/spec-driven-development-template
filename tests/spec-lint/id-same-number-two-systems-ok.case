@@ -1,0 +1,56 @@
+@@@ expect exit=0
+@@@ systems tooling docs
+@@@ match ok    docs/specs/SPEC-tooling-001-a.md
+@@@ match ok    docs/specs/SPEC-docs-001-b.md
+@@@ absent is carried by
+@@@ file docs/specs/SPEC-tooling-001-a.md
+---
+type: Spec
+id: SPEC-tooling-001
+title: X
+description: A spec.
+spec_status: Ready
+depends_on: []
+---
+
+## Overview
+
+prose
+
+## Scope
+
+prose
+
+## Functional Requirements
+
+prose
+
+## Implementation Phases
+
+prose
+
+@@@ file docs/specs/SPEC-docs-001-b.md
+---
+type: Spec
+id: SPEC-docs-001
+title: X
+description: A spec.
+spec_status: Ready
+depends_on: [SPEC-tooling-001]
+---
+
+## Overview
+
+prose
+
+## Scope
+
+prose
+
+## Functional Requirements
+
+prose
+
+## Implementation Phases
+
+prose

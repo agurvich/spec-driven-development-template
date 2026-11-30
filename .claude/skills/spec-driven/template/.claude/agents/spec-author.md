@@ -8,15 +8,15 @@ You author documents in a spec-driven repo. Before writing, read `docs/process/a
 (for a spec) or `docs/process/completion-ritual.md` (for completion work) — neither is loaded with
 CLAUDE.md.
 
-For a spec: write from `docs/templates/spec-template.md`. One coherent slice — aim for 3–6 FRs and
-split past 8 into a second spec recorded as an arc. Every FR carries binary acceptance criteria
+For a spec: write from `docs/templates/spec-template.md`. One coherent slice — aim for 3–6 FRs, and past
+8 propose a split into a second spec recorded as an arc; the SDD Operator decides. Every FR carries binary acceptance criteria
 covering the happy path, the error path and the edges. Scope lists what is Out explicitly. No Open
 Questions and no sentence that promises a decision: collect every decision you cannot make and return
-it as a question for the human instead of parking it in the spec. Fill in its frontmatter — `spec_status: Draft`,
+it as a question for the SDD Operator instead of parking it in the spec. Fill in its frontmatter — `spec_status: Draft` (the lint fails it until the SDD Operator calls it ready),
 `depends_on`, and `arc`/`arc_order` when it joins an arc — then run `sh scripts/gen-index.sh` (the index is
 generated, never edited) and `sh scripts/spec-lint.sh`, and report the lint output verbatim.
 
 For completion work: follow the seven steps in `completion-ritual.md` in order; a new decision is one file in its area — fence and entry together, ending in its dated History — then `sh scripts/gen-index.sh`, and `CLAUDE.md`'s `## Specs` is pruned, never appended to.
 
 Return: the paths you wrote, the lint output, and the decisions you could not make (or "none"). You
-do not review your own work — the orchestrator sends it to `reviewer`.
+do not review your own work — the session that started you sends it to `reviewer`.

@@ -9,7 +9,9 @@
 # corpus asserting the failure REASON, silence cases included, and spec-lint is a gate: it is the
 # one check the template runs in CI.
 #
-# Each case asserts the specific FAIL or WARN TEXT, not just the exit code. A check that fails
+# Each case asserts the specific FAIL or WARN TEXT, not just the exit code, and every failing case
+# matches its check's own `[F<n>]` — the number spec-lint.sh's header gives it — so a failure, its
+# fixture and the check list name one check. A check that fails
 # for the wrong reason is a check that will be "fixed" by changing the wrong thing. Cases named
 # `*-ok.case` assert the linter stays SILENT — no `FAIL  ` line at all — and that is where the
 # exemptions live: the fenced or commented-out FR heading, the case-insensitive section match,
@@ -18,6 +20,9 @@
 # Directives are `@@@ `-prefixed, as in `docs-lint-test.sh`, and for the same reason: a fixture
 # whose content began `--- ` was once truncated there silently. `@@@ absent` is the directive a
 # WARN check needs — silence there means "no WARN line" rather than "no FAIL line".
+# `@@@ systems <list>` sets the linter copy's closed list of systems, for a case that needs a second
+# system (two ids with one number in two systems). Rewritten in the COPY, as FR_CEILING is: the
+# linter itself has no override.
 #
 # Usage: sh scripts/spec-lint-test.sh [case-name-substring]
 # POSIX sh — no dependencies.
@@ -55,12 +60,17 @@ for case_file in "$CASES"/*.case; do
   name=$(basename "$case_file" .case)
   case "$name" in *"$FILTER"*) ;; *) continue ;; esac
 
-  rm -rf "$WORK"; mkdir -p "$WORK/scripts" "$WORK/docs/specs"
+  # No docs/specs is made here: every case declares its files, and a case that declares
+  # `docs/specs` itself as a FILE is how the corpus reaches F31 (a spec path that is not a directory).
+  rm -rf "$WORK"; mkdir -p "$WORK/scripts"
 
   # A small FR ceiling, so the over-the-ceiling case can be four short FRs rather than
   # nine. Applied by rewriting the constant in a COPY — not an env override, because a
   # ceiling a caller can lower is a ceiling CI can be told to ignore.
-  sed -e 's/^FR_CEILING=.*/FR_CEILING=3/' "$ROOT/scripts/spec-lint.sh" > "$WORK/scripts/spec-lint.sh"
+  systems=$(sed -n 's/^@@@ systems //p' "$case_file")
+  sed -e 's/^FR_CEILING=.*/FR_CEILING=3/' \
+      -e "$([ -z "$systems" ] || printf 's/^SYSTEMS=.*/SYSTEMS="%s"/' "$systems")" \
+      "$ROOT/scripts/spec-lint.sh" > "$WORK/scripts/spec-lint.sh"
   chmod +x "$WORK/scripts/spec-lint.sh"
   cp "$ROOT/scripts/frontmatter.awk" "$WORK/scripts/frontmatter.awk"
 
@@ -92,8 +102,14 @@ for case_file in "$CASES"/*.case; do
     fail=$((fail + 1)); echo "FAIL  $name: declared file(s) never written: $(tr '\n' ' ' < "$WORK/.missing")"
     continue
   fi
-  if [ "$(grep -c '^@@@' "$case_file")" != "$(grep -cE '^@@@ (file |expect exit=|match |absent )' "$case_file")" ]; then
-    fail=$((fail + 1)); echo "FAIL  $name: an '@@@' line is not one of file/expect exit=/match/absent."
+  if [ "$(grep -c '^@@@' "$case_file")" != "$(grep -cE '^@@@ (file |expect exit=|match |absent |systems )' "$case_file")" ]; then
+    fail=$((fail + 1)); echo "FAIL  $name: an '@@@' line is not one of file/expect exit=/match/absent/systems."
+    continue
+  fi
+  # A failing case must name the check it fails by its number. A case expecting exit 1 that matches
+  # no `[F<n>]` passes on ANY failure — the wrong check firing would keep it green.
+  if [ "${want_exit:-0}" = 1 ] && ! grep -q '^@@@ match .*\[F[0-9][0-9]*\]' "$case_file"; then
+    fail=$((fail + 1)); echo "FAIL  $name: expects exit 1 but matches no [F<n>], so any failing check would pass it."
     continue
   fi
   # A case named for CRLF must carry a CR — the guard docs-lint-test.sh carries, for the same
@@ -137,9 +153,11 @@ done
 
 # The live template, as two cases of its own. An unfilled copy of `docs/templates/spec-template.md`
 # must pass its structure — every required section present, no banned header — WARN on its
-# placeholders, and FAIL on exactly one thing: its id. `SPEC-XXX` is the one placeholder that is
-# also a frontmatter defect (an id is SPEC-<number>, equal to the filename prefix), so an unfilled
-# copy cannot land; every other key in the template holds a valid value from the start. The
+# placeholders, and FAIL on exactly two things: its id and its Draft. `SPEC-XXX` is the one
+# placeholder that is also a frontmatter defect (an id is SPEC-<system>-NNN, equal to the filename
+# prefix), and Draft is the status a spec is born with on its spec branch and the lint refuses (it
+# never reaches main), so an unfilled copy cannot land; every other key in the template holds a
+# valid value from the start. The
 # second case binds the placeholder regex to EACH string the template actually uses: the copy is
 # scrubbed of all but one placeholder at a time, and that one alone must still warn. A single run
 # over the whole template could not say that — any one surviving placeholder keeps the WARN
@@ -149,26 +167,28 @@ if [ -z "${SPEC_LINT_TEST_CASES:-}" ] && case template-unfilled in *"$FILTER"*) 
   rm -rf "$WORK"; mkdir -p "$WORK/scripts" "$WORK/docs/specs"
   cp "$ROOT/scripts/spec-lint.sh" "$WORK/scripts/spec-lint.sh"
   cp "$ROOT/scripts/frontmatter.awk" "$WORK/scripts/frontmatter.awk"
-  cp "$ROOT/docs/templates/spec-template.md" "$WORK/docs/specs/SPEC-000-template.md"
+  cp "$ROOT/docs/templates/spec-template.md" "$WORK/docs/specs/SPEC-tooling-000-template.md"
   got=$(cd "$WORK" && sh scripts/spec-lint.sh 2>&1) && rc=0 || rc=$?
   nfail=$(printf '%s\n' "$got" | grep -c '^FAIL  ' || true)
   case "$rc:$nfail:$got" in
     *"missing required section"*|*"banned header"*) verdict=bad ;;
-    1:1:*'FAIL  docs/specs/SPEC-000-template.md: id "SPEC-XXX" is not SPEC-<number>.'*"WARN  docs/specs/SPEC-000-template.md: unfilled template placeholder(s)"*) verdict=good ;;
+    1:2:*'FAIL  docs/specs/SPEC-tooling-000-template.md: id "SPEC-XXX" is not SPEC-<system>-NNN'*'[F4]'*'FAIL  docs/specs/SPEC-tooling-000-template.md: spec_status is Draft, which never reaches main'*'[F5]'*"WARN  docs/specs/SPEC-tooling-000-template.md: unfilled template placeholder(s)"*) verdict=good ;;
     *) verdict=bad ;;
   esac
   if [ "$verdict" = good ]; then
     pass=$((pass + 1)); echo "ok    template-unfilled"
   else
-    fail=$((fail + 1)); echo "FAIL  template-unfilled: exit $rc, $nfail FAIL line(s); an unfilled copy of the template must fail on its id alone, warn on its placeholders, and pass its structure"
+    fail=$((fail + 1)); echo "FAIL  template-unfilled: exit $rc, $nfail FAIL line(s); an unfilled copy of the template must fail on its id and its Draft alone, warn on its placeholders, and pass its structure"
     printf '%s\n' "$got" | sed 's/^/        /' | head -8
   fi
 fi
 if [ -z "${SPEC_LINT_TEST_CASES:-}" ] && case template-placeholders in *"$FILTER"*) true ;; *) false ;; esac; then
   # Each placeholder the linter's regex names, as a sed pattern that removes it. The list is
   # kept here rather than read from the linter so that dropping an alternative from the regex
-  # is a red case, not a quieter corpus. `SPEC-XXX` is scrubbed to SPEC-000, the copy's own
-  # filename prefix, so a scrubbed copy has a valid id; left in, it is the one FAIL (exit 1).
+  # is a red case, not a quieter corpus. `SPEC-XXX` is scrubbed to SPEC-tooling-000, the copy's
+  # own filename prefix, so a scrubbed copy has a valid id; left in, it is the one FAIL (exit 1).
+  # Every copy sets `spec_status: Ready`, so the template's Draft (a FAIL of its own, which
+  # template-unfilled asserts) cannot stand in for the placeholder under test.
   unbound=""
   for keep in 'Feature Name' 'Requirement Name' 'SPEC-XXX'; do
     rm -rf "$WORK"; mkdir -p "$WORK/scripts" "$WORK/docs/specs"
@@ -178,8 +198,9 @@ if [ -z "${SPEC_LINT_TEST_CASES:-}" ] && case template-placeholders in *"$FILTER
     # brackets escaped; the others are plain strings.
     sed -e "$([ "$keep" = 'Feature Name' ] || printf 's/\\[Feature Name\\]/feature/g')" \
         -e "$([ "$keep" = 'Requirement Name' ] || printf 's/\\[Requirement Name\\]/requirement/g')" \
-        -e "$([ "$keep" = 'SPEC-XXX' ] || printf 's/SPEC-XXX/SPEC-000/g')" \
-        "$ROOT/docs/templates/spec-template.md" > "$WORK/docs/specs/SPEC-000-template.md"
+        -e "$([ "$keep" = 'SPEC-XXX' ] || printf 's/SPEC-XXX/SPEC-tooling-000/g')" \
+        -e 's/^spec_status: Draft$/spec_status: Ready/' \
+        "$ROOT/docs/templates/spec-template.md" > "$WORK/docs/specs/SPEC-tooling-000-template.md"
     got=$(cd "$WORK" && sh scripts/spec-lint.sh 2>&1) && rc=0 || rc=$?
     want=0; [ "$keep" = 'SPEC-XXX' ] && want=1
     case "$rc:$got" in
@@ -203,7 +224,7 @@ if [ -z "${SPEC_LINT_TEST_CASES:-}" ] && case missing-dir in *"$FILTER"*) true ;
   cp "$ROOT/scripts/frontmatter.awk" "$WORK/scripts/frontmatter.awk"
   got=$(cd "$WORK" && sh scripts/spec-lint.sh docs/nowhere 2>&1) && rc=0 || rc=$?
   case "$rc:$got" in
-    1:*"docs/nowhere is not a directory"*) pass=$((pass + 1)); echo "ok    missing-dir" ;;
+    1:*"docs/nowhere is not a directory"*"[F31]"*) pass=$((pass + 1)); echo "ok    missing-dir" ;;
     *) fail=$((fail + 1)); echo "FAIL  missing-dir: exit $rc; a spec directory that does not exist must fail, not pass as empty"
        printf '%s\n' "$got" | sed 's/^/        /' | head -4 ;;
   esac
@@ -215,19 +236,19 @@ echo "spec-lint-test: $pass passed, $fail failed."
 
 # A FLOOR, NOT AN EXIT CODE. Every mechanical way to lose the corpus — a renamed directory,
 # a glob that stops matching — ends with zero cases run and `0 passed, 0 failed`, which
-# exits 0 and prints a success line. Deliberately BELOW the measurement, with headroom of about
-# a quarter, so adding cases needs no edit here and pruning a few does not either; losing the
-# corpus, or most of it, does, and that is the point. Re-derived when specs gained frontmatter:
-# 98 at that commit — 95 case files plus the two template cases and the missing-directory case,
-# up from 26 — so the old floor of 19 had stopped meaning "most of the corpus". Not applied to
-# the self-test invocation, which runs a handful of planted cases.
+# exits 0 and prints a success line. Set two below the measurement, as docs-lint-test.sh's is, so
+# losing even a few cases is a red run rather than a quieter corpus; adding cases needs no edit
+# here, and removing cases on purpose lowers the floor in the same change. Re-derived when the
+# spec lifecycle gained Planned, Unproven, `branch` and the Evidence section: 166 at that commit —
+# 163 case files plus the two template cases and the missing-directory case. Not applied to the
+# self-test invocation, which runs a handful of planted cases.
 # A filter typo is the same shape at a smaller scale and gets its own line: a filtered run
 # that matched nothing has proved nothing.
 if [ -n "$FILTER" ] && [ "$pass" -eq 0 ]; then
   echo "spec-lint-test: the filter '$FILTER' matched no case. Nothing ran, so nothing passed."
   exit 1
 fi
-CASES_MIN=73
+CASES_MIN=164
 if [ -z "${SPEC_LINT_TEST_CASES:-}" ] && [ -z "$FILTER" ] && [ "$pass" -lt "$CASES_MIN" ]; then
   echo "spec-lint-test: only $pass cases ran, against a floor of $CASES_MIN. The corpus has"
   echo "shrunk or gone missing — a run over nothing exits 0 and looks exactly like a healthy"
@@ -235,22 +256,22 @@ if [ -z "${SPEC_LINT_TEST_CASES:-}" ] && [ -z "$FILTER" ] && [ "$pass" -lt "$CAS
   exit 1
 fi
 
-# ── self-test: the four fixture guards above have to fire ──────────────────────
+# ── self-test: the five fixture guards above have to fire ──────────────────────
 #
 # A case that trips a guard is by construction a FAILING case, so none can live in
 # tests/spec-lint without leaving the corpus red. They get a corpus of their own, run
 # here against a temp directory and asserting the FAIL TEXT rather than the exit code.
-# Removing any one of the four guards turns its planted case green, which is the claim.
+# Removing any one of the five guards turns its planted case green, which is the claim.
 if [ -z "${SPEC_LINT_TEST_CASES:-}" ] && [ -z "$FILTER" ]; then
   SELF="$WORK.self"
   rm -rf "$SELF"; mkdir -p "$SELF"
-  skeleton='@@@ file docs/specs/SPEC-001-x.md
+  skeleton='@@@ file docs/specs/SPEC-tooling-001-x.md
 ---
 type: Spec
-id: SPEC-001
+id: SPEC-tooling-001
 title: X
 description: A spec.
-spec_status: Draft
+spec_status: Ready
 depends_on: []
 ---
 
@@ -272,6 +293,8 @@ depends_on: []
   done
   # 4. A case named for CRLF whose fixture is LF-only.
   printf '@@@ expect exit=0\n%s\n' "$skeleton" > "$SELF/stripped-crlf-ok.case"
+  # 5. A failing case that names no check: it matches FAIL text but no `[F<n>]`.
+  printf '@@@ expect exit=1\n@@@ match FAIL  \n%s\n## Open Questions\n' "$skeleton" > "$SELF/untagged-fail.case"
 
   planted=$(ls "$SELF" | wc -l | tr -d ' ')
   self_out=$(SPEC_LINT_TEST_CASES="$SELF" sh "$0" 2>&1) && self_rc=0 || self_rc=$?
@@ -280,8 +303,9 @@ depends_on: []
   for want in \
     "no-file-ok: declares no '@@@ file' directive" \
     "unwritten-ok: declared file(s) never written" \
-    "an '@@@' line is not one of file/expect exit=/match/absent" \
-    "stripped-crlf-ok: is named for CRLF but carries no CR"
+    "an '@@@' line is not one of file/expect exit=/match/absent/systems" \
+    "stripped-crlf-ok: is named for CRLF but carries no CR" \
+    "untagged-fail: expects exit 1 but matches no [F<n>]"
   do
     case "$self_out" in
       *"$want"*) ;;
@@ -296,7 +320,7 @@ depends_on: []
     echo "disk would pass silently, which is how a harness goes green over nothing."
     exit 1
   fi
-  echo "spec-lint-test: fixture guards verified — 4 guards, $planted vacuous cases refused."
+  echo "spec-lint-test: fixture guards verified — 5 guards, $planted vacuous cases refused."
 fi
 
 # ── self-test: spec-lint's two reader guards have to fire ──────────────────────
@@ -317,7 +341,7 @@ if [ -z "${SPEC_LINT_TEST_CASES:-}" ] && [ -z "$FILTER" ]; then
       syntax) printf 'BEGIN {\n' > "$WORK/scripts/frontmatter.awk" ;;
       silent) printf 'BEGIN { exit 0 }\n' > "$WORK/scripts/frontmatter.awk" ;;
     esac
-    printf '%s\n' '---' 'type: Spec' '---' > "$WORK/docs/specs/SPEC-001-x.md"
+    printf '%s\n' '---' 'type: Spec' '---' > "$WORK/docs/specs/SPEC-tooling-001-x.md"
     got=$(cd "$WORK" && sh scripts/spec-lint.sh 2>&1) && rc=0 || rc=$?
     case "$rc:$got" in
       2:*"$want"*) ;;

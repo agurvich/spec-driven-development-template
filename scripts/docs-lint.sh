@@ -22,7 +22,7 @@
 #   missing, unnamed by the table or named otherwise than its title, a decision file's frontmatter
 #   is not a decision's or its History is missing or out of order, a fence has no entry or an entry
 #   no fence, a fence has become the reasoning, an area's rule disagrees with what it governs, a
-#   Completed spec has no delivery doc — or a spec's `spec_status` cannot be read, so whether it
+#   Completed spec has no delivery doc — or a spec's `spec_status` or name cannot be read, so whether it
 #   owes one cannot be told — a delivery doc has become an essay, a pointer out of an
 #   always-loaded file goes nowhere, the routed process tier has lost its shape (router, imports,
 #   parts, rules, agents — checks 9–13), a stub has reappeared at an old path, a dated measurement
@@ -662,8 +662,15 @@ rm -f "$REG_REC" "$REG_PLAN" "$REG_AREAS" "$REG_AREA_INFO" "$REG_FENCES"
 # a completed one. A spec whose `spec_status` cannot be read (frontmatter refused, key missing,
 # a value outside the vocabulary) FAILS here: a spec this check cannot read would otherwise be
 # skipped SILENTLY, and a silent skip of the delivery-doc check is indistinguishable from a pass.
-# spec-lint.sh names the defect itself; this only refuses to guess.
-#   6a a Completed spec with no delivery doc   6b a spec whose spec_status cannot be read
+# spec-lint.sh names the defect itself; this only refuses to guess. Only Completed owes a
+# delivery doc: it reaches `main` with the Completed merge. Unproven owes none — its status merge
+# carries only spec_status, `branch` and the index, and the doc stays on the build branch — and
+# neither do Planned, Ready and In Progress. Draft owes none and stays readable here: spec-lint
+# refuses it, and naming it twice would only be noise. The doc is matched by the spec's own id
+# prefix, whatever its form (SPEC-tooling-001 or an older SPEC-001), and a name with no readable
+# prefix FAILS rather than being skipped.
+#   6a a Completed spec with no delivery doc
+#   6b a spec whose spec_status cannot be read     6c a spec whose name holds no readable id
 if [ -d "$SPEC_DIR" ]; then
   FM_REC="${TMPDIR:-/tmp}/docs-lint-fmrec.$$"
   for f in "$SPEC_DIR"/SPEC-*.md; do
@@ -672,20 +679,25 @@ if [ -d "$SPEC_DIR" ]; then
     fm_read "$f" "$FM_REC"
     st=$(awk -F'\t' '$2 == "F" { v = $3 } $2 == "K" && $3 == "spec_status" { s = $4 } END { if (v == "ok") print s }' "$FM_REC")
     case "$st" in
-      Draft|"In Progress") continue ;;
+      Planned|Ready|"In Progress"|Unproven|Draft) continue ;;
       Completed) ;;
       *) note "$f: its spec_status cannot be read (if this spec predates frontmatter, see docs/process/knowledge-layout.md, Migrating).
       Whether it owes a delivery doc cannot be checked, and a silent skip here is indistinguishable from a
       pass. spec-lint.sh names the defect."
          continue ;;
     esac
-    num=$(basename "$f" | sed -n 's/^\(SPEC-[0-9][0-9]*\).*/\1/p')
-    [ -n "$num" ] || continue
+    num=$(basename "$f" | sed -nE 's/^(SPEC-([a-z][a-z0-9]*-)?[0-9]+)(-.*)?\.md$/\1/p')
+    # Never a silent skip: a name this cannot read would stop being checked at all.
+    if [ -z "$num" ]; then
+      note "$f is $st, but its file name holds no SPEC-<system>-NNN id, so its delivery doc cannot
+      be looked for. spec-lint.sh names the defect."
+      continue
+    fi
     found=0
     for d in "$DELIVERY_DIR/$num"-*.md; do
       if [ -f "$d" ]; then found=1; break; fi
     done
-    [ "$found" -eq 1 ] || note "$f is Completed with no delivery doc at $DELIVERY_DIR/$num-*.md.
+    [ "$found" -eq 1 ] || note "$f is $st with no delivery doc at $DELIVERY_DIR/$num-*.md.
       Step 3 of the completion ritual: what shipped belongs one tier down, not in a fence."
   done
 fi
@@ -1249,7 +1261,8 @@ fi
 #        composite actions and dependabot.yml beside them — those pin third-party code
 #        by SHA and carry the same kind of comment. Both spellings of the extension,
 #        because a glob that knows only one silently drops the other.
-#   OUT: docs/specs, docs/spec-delivery, docs/templates — and, in a consumer that keeps
+#   OUT: docs/specs, docs/spec-delivery, docs/templates, docs/evidence (an evidence session's
+#        findings, dated by what it measured then) — and, in a consumer that keeps
 #        them, docs/audits and docs/release-notes — FROZEN RECORDS, not standing rules. An
 #        audit dated 2026-08-07 is a report of what was true then, and demanding an anchor
 #        from it demands an anchor from history.
@@ -1270,9 +1283,9 @@ fi
   if [ -d .github ]; then find .github -type f \( -name '*.yml' -o -name '*.yaml' \) -print | sort; fi
 } | while IFS= read -r f; do
     # FROZEN RECORDS, excluded by tree. A consumer that keeps another kind — audits, release
-    # notes, an archive — adds its directory here; the scaffold ships the three it creates.
+    # notes, an archive — adds its directory here; the scaffold ships the four it creates.
     case "$f" in
-      docs/specs/*|docs/spec-delivery/*|docs/templates/*|docs/audits/*|docs/release-notes/*) continue ;;
+      docs/specs/*|docs/spec-delivery/*|docs/templates/*|docs/evidence/*|docs/audits/*|docs/release-notes/*) continue ;;
     esac
     [ -f "$f" ] || continue
     # `#` opens a heading in markdown and a COMMENT in everything else, and the two want

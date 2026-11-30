@@ -19,7 +19,7 @@ kind — reversible or technical, decide and note it; product-changing or ambigu
 with options and a recommendation. Get the formatter, linter, typecheck, tests, `sh scripts/spec-lint.sh`
 and `sh scripts/docs-lint.sh` green, plus whatever CI will run on the branch (`.github/workflows/`) —
 that list is a floor, not the set. Commit on your branch with messages that say why. Never push,
-never open a PR, never merge — the orchestrator owns the review gate and the remote.
+never open a PR, never merge — the session that started you owns the review gate and the remote.
 
 Return: the branch name, what each phase delivered, the gates' exit codes, and anything you could
 not settle.

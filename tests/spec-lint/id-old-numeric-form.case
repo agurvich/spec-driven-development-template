@@ -1,0 +1,42 @@
+@@@ expect exit=1
+@@@ match [F4]
+@@@ match FAIL  docs/specs/SPEC-001-x.md: the filename has no SPEC-<system>-NNN (system one of: tooling; three digits) prefix
+@@@ match FAIL  docs/specs/SPEC-001-x.md: id "SPEC-001" is not SPEC-<system>-NNN (system one of: tooling; three digits).
+@@@ file docs/specs/SPEC-001-x.md
+---
+type: Spec
+id: SPEC-001
+title: X
+description: A spec.
+spec_status: Ready
+depends_on: []
+---
+
+## Overview
+
+prose
+
+## Scope
+
+### In Scope
+
+- DECISION: x
+
+### Out of Scope
+
+- x
+
+## Functional Requirements
+
+### FR-001: x
+
+#### Acceptance Criteria:
+
+- [ ] x
+
+## Implementation Phases
+
+### Phase 1: x
+
+- x
+

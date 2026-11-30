@@ -9,6 +9,13 @@ idea.**
 **The invariant: one PR open at a time, taken in the order agents asked. `main` settled and green
 before the next.**
 
+**The queue is inert until `install.sh` has run.** Nothing here is enforced in a clone that has not
+installed it: no hook fires, and `queue.sh` exists only in the repo, not in the shared directory.
+
+**Only the orchestrator merges.** Whenever more than one session runs, a session that holds the lock
+opens its PR, sends the orchestrator its link and waits; the orchestrator merges on green, and the
+session then confirms `main` and releases (`docs/process/several-agents.md` → *The orchestrator*).
+
 `queue.sh` beside this file implements it. Do not hand-roll the shell — these checks are easy to get
 subtly wrong in a way that fails *open*, which is the one failure mode that matters here.
 
@@ -44,7 +51,7 @@ one call and an `acquire` in the next acquires from the wrong tree.
 
 `turn` says which refusal it is: someone is ahead of you, the lock is held, a **non-draft** PR is
 open on the remote, `main` is unsettled, or a check could not run. Two need a different response from waiting.
-**If it reports the trunk `IS RED`, stop and escalate to the human** — a red `main` is fixed before
+**If it reports the trunk `IS RED`, stop and escalate to the SDD Operator** — a red `main` is fixed before
 anything else merges. If it says `NO_TICKET` (exit **3**, not 1) you never got in line; run `ticket`.
 Every other refusal exits 1 and means keep polling.
 
@@ -72,7 +79,8 @@ never looks like a bug in the queue.
 The **whole** PR lifecycle, not just the push: `git fetch origin` and rebase onto the ref you just
 fetched — `main` moves under you while you wait for the lock and while you hold it, and an
 unfetched `origin/main` cannot show you that — re-run your gates, push, open the PR, watch it to green
-**keyed on the head sha**, merge, then confirm `main` itself went green. Then release.
+**keyed on the head sha**, the orchestrator's merge, then confirm `main` itself went green. Then
+release.
 
 If your spec needs more than one PR, take a ticket per PR and release between them, so the others
 interleave rather than waiting out your whole spec.
@@ -91,7 +99,7 @@ then breaks each check in a copy of the hook and asserts its cases go red.
 
 ## Release on every exit path
 
-Including failure, including abandonment, including "I am stuck and asking the human". A lock held by
+Including failure, including abandonment, including "I am stuck and asking the SDD Operator". A lock held by
 a session that has stopped is the one failure this design has — and the stale-lock rule below only
 clears it after 90 minutes.
 
@@ -106,7 +114,8 @@ either way — but because the block then ends when the PR lands instead of outl
 an abandoned lock clears only on the stale-entry timer below. What it costs is the rest of your own
 lifecycle:
 
-- **Merging needs no lock.** Green CI, then merge, confirm `main`, drop the ticket. The trunk is the
+- **Merging needs no lock.** Green CI, then the orchestrator merges, the session confirms `main` and
+  drops the ticket. The trunk is the
   one branch the hook never asks for a lock — a merge is a push of the trunk — though it still
   refuses a trunk pushed *backwards* over commits the remote has.
 - **Every other push does**, `git push origin --delete <branch>` included: a session that does not

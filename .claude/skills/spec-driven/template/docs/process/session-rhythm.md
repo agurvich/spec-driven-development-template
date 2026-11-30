@@ -1,9 +1,13 @@
 # The session rhythm
 
-This is the operating loop, start to finish. It loads with `CLAUDE.md` at launch, so it is read every session by mechanism.
-**If this file and CLAUDE.md ever disagree, CLAUDE.md wins** — fix the drift here in the same
-session you notice it (two hand-synced copies of one procedure is how numbering and staleness bugs
-happen).
+*Owner: SPEC-tooling-000.* The operating loop, start to finish; it loads with `CLAUDE.md` at launch.
+When it and `CLAUDE.md` disagree, `ownership.md` → *Which document wins* says which stands; fix the
+other in the same session (two hand-synced copies of one procedure is how staleness bugs happen).
+
+**A spec build runs in its own session, never a subagent** — a session the SDD Operator can open,
+watch and message while it works, in its own worktree. A build meets product-shaped questions
+mid-flight; a subagent's work is invisible until it returns, so subagents take bounded work that
+returns one answer (`agent-roles.md`).
 
 **Start of session**
 1. Read CLAUDE.md, then the **current** spec in full. Don't infer scope from a prior conversation —
@@ -12,13 +16,12 @@ happen).
    delivery-doc you actually need.
 3. Confirm CI is green on `main`. Investigate failures before building.
 4. **Branch from fresh `main`** — `git fetch origin` first, then branch off `origin/main` and not
-   off your local `main`. The fetch moves `origin/main` and never touches the local branch, so
-   branching off `main` after a fetch still starts you wherever you last pulled, exits 0, and reads
-   as compliance. In a multi-agent run, cut your **own worktree** off `origin/main`, never the
-   shared checkout and never a peer's branch (`several-agents.md`) — then set the spec's frontmatter
-   `spec_status: In Progress` and regenerate the index in the same commit — that transition is what makes
-   "exactly one spec in flight" (`spec-lifecycle.md`) legible to the next session, and nothing gates
-   it, so it is missed by being skipped rather than by failing.
+   off your local `main`: a fetch never moves the local branch, so branching off it exits 0 from
+   wherever you last pulled. In a multi-agent run, cut your **own worktree** off `origin/main`,
+   never the shared checkout and never a peer's branch (`several-agents.md`). Then set In Progress
+   on `main` by a **status merge**, never in the build branch's first commit
+   (`spec-lifecycle.md` → *The status merge*) — that is what makes "exactly one spec in flight"
+   legible to the next session.
 5. **Generate and validate a plan before writing code.** Turn the spec's Implementation Phases into a
    concrete implementation plan, then validate it against the spec — every FR + acceptance criterion is
    covered, reuse from `component-inventory.md` is used, and nothing out of scope crept in. The plan —
@@ -31,95 +34,87 @@ happen).
    caller, and infrastructure that must apply before what depends on it.
 
 **These two reviews are the only ones that gate the START of the build**, and once the plan and the
-grouping have each been answered, the build runs to completion without checking in. The user
-confirmed the work when they set the spec going; a per-phase check-in re-asks a question already
-answered, and on a twelve-phase spec it asks it twelve times. This does **not** retire the diff
-review — that one gates the push, at the other end of the build, and it is blocking too (`reviewer-contract.md`). Four reviews stand between a spec going In Progress and its PR merging:
-one on the plan before the first line of code, one on the PR grouping, and two on the diff — all
-four before the first push.
+grouping have each been answered, the build runs to completion without checking in. The SDD
+Operator confirmed the work when it gave the go-ahead; a per-phase check-in re-asks a question
+already answered. This does **not** retire the diff review — that one gates the push, at the other
+end of the build, and it is blocking too (`reviewer-contract.md`). Four reviews stand between a spec
+going In Progress and its PR merging: one on the plan, one on the PR grouping, and two on the diff —
+all four before the first push.
 
 **During the build — one spec, in phases**
 - Every file-changing task is done on its **own branch** and opened as a **PR** — automatically, without
-  waiting to be asked. Never commit to `main` directly.
+  waiting to be asked. Never commit to `main` directly. Every session ends in a commit or a revert;
+  nothing is left half-landed in the working tree.
+- **Tests before code.** A criterion lands with the test that shows it, and with a red-proof twin
+  where the assertion could silently stop biting.
 - **The diff reviews run BEFORE the push, not before the merge — and there are two of them.** Commit
   locally, run the gates, send the diff to **two** fresh-context reviewers in **different frames**,
   fix or explicitly reject every finding — *then* push and open the PR. Pushing first and reviewing
-  after inverts the gate: the branch is already public, the fixes
-  arrive as follow-up commits, and the review reads as commentary on something that has already
-  happened rather than as the thing that decides whether it should. Rotating the frame (`reviewer-contract.md`) happens
-  in the same window. A push is the point of no return for the review, the same way the merge is the
-  point of no return for CI. **Green CI is not a review** — it cannot see a test that passes against
-  the bug it claims to catch, a lock taken in the wrong order, or an acceptance criterion ticked with
-  no evidence.
+  after inverts the gate: the fixes arrive as follow-up commits, and the review reads as commentary
+  on something that has already happened. **Green CI is not a review** — it cannot see a test that
+  passes against the bug it claims to catch, a lock taken in the wrong order, or an acceptance
+  criterion ticked with no evidence.
 - Before pushing, run the project's **formatter, linter, typecheck and unit tests** locally and get
-  them green. These quality gates are a pre-push step — don't push red and leave CI to discover it.
-  **`sh scripts/docs-lint.sh` is in that set and nothing in CI runs it** — plus
+  them green. **`sh scripts/docs-lint.sh` is in that set and nothing in CI runs it** — plus
   `sh scripts/docs-lint-test.sh` or `sh scripts/spec-lint-test.sh` whenever that linter, the shared
-  frontmatter reader or the index generator changed, and
-  `sh scripts/pr-queue-test.sh` whenever the queue or its hook changed, and
-  `sh scripts/pr-queue/install-test.sh` whenever its installer changed.
+  frontmatter reader or the index generator changed, and `sh scripts/pr-queue-test.sh` or
+  `sh scripts/pr-queue/install-test.sh` whenever the queue, its hook or its installer changed.
 - **The gates a document names are a floor, not the set — before every push, also run locally
-  whatever CI will run on the branch.** A gate no list names is the one that goes unrun, and green
-  from the named gates says nothing about it. Read `.github/workflows/` for the jobs that will
-  actually run, not just this list — including after a rebase, when a job can newly go red on work
-  that was green before `main` moved.
+  whatever CI will run on the branch.** Read `.github/workflows/` for the jobs that will actually
+  run — including after a rebase, when a job can newly go red on work that was green before `main`
+  moved. Run a heavy suite once, on the final head.
 - Work the **reviewed** plan's phases in order, **straight through to completion**. Summarize a phase
   in passing where it is worth saying, but do not end the turn on it — a summary that ends the turn
   *is* a request for approval, whatever its wording says, and so is a list of options written out in
-  prose — when a decision genuinely needs the human, ask it (the triage below says how). Re-review the plan only if the phase
-  changed it — a phase that revises the plan has produced a new artifact, and it goes through the
-  gate as one. A spec revised mid-build does this from the other side: if a phase now delivers a
-  requirement the spec no longer carries, that plan is a new artifact too.
+  prose. Re-review the plan only if the phase changed it — a phase that revises the plan has produced
+  a new artifact, and it goes through the gate as one; so does a plan whose spec was revised mid-build.
 - **An acceptance criterion that cannot settle before the push does not pass the pre-push review —
-  it is recorded as owed.** A criterion closing "against a green CI run" is undecidable while the
-  branch is still local, and the failure mode is a reviewer ticking it vacuously, which is the exact
-  defect the spec review exists to catch. Name it in the PR body as owed, settle it on the green run,
-  and do not merge until it is settled. If a spec has several of these, that is the dependency the PR
-  grouping is for: the job lands in the PR before the one whose criteria depend on it.
+  it is recorded as owed.** Name it in the PR body as owed, settle it on the green run, and do not
+  merge until it is settled; if a spec has several, the PR grouping lands the job first.
 - **Stop only for a question that genuinely needs an answer:** a product-changing or ambiguous call,
   a finding that changes scope, a phase discovering the plan was wrong. Reporting is not the same act
   as asking, and doing the first while intending the second is how the build stalls.
 - Before writing code in a domain that has a rulebook (React, accessibility, …), route through
   `docs/best-practices/INDEX.md` and load only the relevant section(s). Apply the rules as you write;
   flag (don't silently break) any that conflict with existing code.
-- Specs ship with **no Open Questions** — they're resolved during authoring (`authoring-a-spec.md`). An issue that emerges
-  mid-build is triaged by *kind*, not parked — and the test for the kind is **what the wrong choice
-  would cost**: a revert or a follow-up commit, decide; a product outcome the user would have to live
-  with, ask:
+- Specs ship with **no Open Questions** (`authoring-a-spec.md`). An issue that emerges mid-build is
+  triaged by *kind*, not parked — and the test for the kind is **what the wrong choice would cost**:
+  a revert or a follow-up commit, decide; a product outcome the SDD Operator would have to live with,
+  ask:
   - **Reversible / technical** (naming, file layout, which helper to reuse, an obvious bug fix): just
     decide in-session and keep moving. If it changes scope or contradicts the spec, **update the spec**
     rather than leaving the divergence implicit.
-  - **Product-changing / ambiguous** (anything that alters behavior the user would notice, or a call
-    with no clearly-right answer): **stop and escalate to the human.** Don't silently pick — ask with
-    the **question tool** (`AskUserQuestion`), the options as selections and the recommended one
-    first, and go on with the answer, recorded in the spec or a decision (`authoring-a-spec.md`);
-    options written out in prose that end the turn are the same stop by another name.
-    Auto-deciding these is how an autonomous run drifts away from what was actually wanted.
+  - **Product-changing / ambiguous** (anything that alters behavior the SDD Operator would notice, or
+    a call with no clearly-right answer): **stop and escalate to the SDD Operator.** Don't silently
+    pick — ask with the **question tool** (`AskUserQuestion`), the options as selections and the
+    recommended one first, and go on with the answer, recorded in the spec or a decision
+    (`authoring-a-spec.md`); options written out in prose that end the turn are the same stop.
   - **The spec contradicting itself** (two FRs that cannot both hold): a spec defect, not a preference
     call, and the tie-break is evidence — implement **each** reading, run the suite, and record the
     verdict in the spec. One reading run to red settles nothing. `reviewer-contract.md` (*Adjudicating two FRs that cannot both hold*) carries the
     method, and the three outcomes that escalate instead of settling.
 
-**Landing the spec — watch PRs and watch `main`**
-- **The instruction to build the spec is the authorization for everything in this section.** Pushing
-  the reviewed branch, opening the PR, watching it and merging it on green are the last steps of the
-  build, not new decisions: do not stop to ask for them, and do not stop after announcing them — a
-  session whose turn ends at "I'll open the PR" has not built the spec. What still stops the session
-  is a product-changing call or a permission the harness refuses; say which, and ask with the
-  question tool.
-- **A branch reaches the remote already reviewed.** The gate above is the precondition for the push,
-  so a PR opens carrying work whose findings are already fixed or answered. If a review round happens
-  after a push anyway — a late finding, a rotated frame, a reviewer that ran long — its fixes are
-  committed and reviewed locally before the next push, rather than each one going up as it lands.
-- **Every PR is watched to completion and merged as soon as CI is green** — never open a PR and walk
-  away. A spec's PR merges only on green.
+**Landing the spec — the real run, then the merge**
+- **When the diff reviews have passed, the real run comes before the merge.** Set Unproven by a
+  status merge, rebase the build branch onto `main`, run the spec's real run there and record it in
+  its Evidence section, then push; the branch merges only once the run has passed, as Completed
+  (`spec-lifecycle.md` → *The real run*). The completion edits are already in the reviewed diff
+  (`completion-ritual.md`).
+- **The instruction to build the spec is the authorization for everything in this section.** A
+  session working alone pushes the reviewed branch, opens the PR, watches it and merges it on green;
+  when more than one session runs, it pushes, opens the PR and sends the orchestrator the link, and
+  only the orchestrator merges and archives (`several-agents.md` → *The orchestrator*). Neither stops
+  to ask for these steps or stops after announcing them. What still stops the session is a
+  product-changing call or a permission the harness refuses; say which, and ask with the question tool.
+- **A branch reaches the remote already reviewed.** If a review round happens after a push anyway,
+  its fixes are committed and reviewed locally before the next push.
+- **Every PR is watched to completion** — never open a PR and walk away — and merges only on green,
+  except a doc-only one, which merges on its local lints (below).
 - **Key the watch on the current head sha, never a bare `gh pr checks --watch`** — it can exit clean
-  against the **previous** commit's checks, and a hand-written shell condition can invert and print
-  "settled" while a job is still running. Both report a green that is not there.
-  `gh pr view <n> --json headRefOid,statusCheckRollup` returns the sha and the checks against it in
-  one call, and the shipped allow-list covers it where `gh api` is not.
-- **`main` is always watched.** After any merge, confirm `main`'s build went green. If `main` fails,
-  **diagnose immediately and fix it with a new PR** — a red `main` is the top priority and blocks
-  starting the next spec.
-- **Re-verify `main` is green** before starting the next spec (land before starting the next).
-- Then run the completion ritual (`completion-ritual.md`).
+  against the **previous** commit's checks. `gh pr view <n> --json headRefOid,statusCheckRollup`
+  returns the sha and the checks against it in one call.
+- **`main` is always watched.** After a merge that changes code, confirm `main`'s build went green;
+  a merge that changes only spec or doc text gets the local `spec-lint` and `docs-lint` before it
+  merges and no CI watch after. Whoever merges does not rerun a heavy suite when the merged tree
+  equals the tested head. If `main` fails, **diagnose immediately and fix it with a new PR** — a red
+  `main` is the top priority and blocks starting the next spec.

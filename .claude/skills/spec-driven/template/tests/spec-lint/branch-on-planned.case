@@ -1,0 +1,14 @@
+@@@ expect exit=1
+@@@ match [F15]
+@@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: has a `branch`, which only an In Progress or Unproven spec carries (spec_status is Planned).
+@@@ file docs/specs/SPEC-tooling-001-x.md
+---
+type: Spec
+id: SPEC-tooling-001
+title: X
+description: A spec.
+spec_status: Planned
+branch: build-x
+depends_on: []
+---
+

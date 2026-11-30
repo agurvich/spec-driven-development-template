@@ -1,10 +1,11 @@
 @@@ expect exit=1
-@@@ match FAIL  docs/specs/SPEC-001-x.md: spec_status "draft" is not one of Draft, In Progress, Completed.
-@@@ absent ok    docs/specs/SPEC-001-x.md
-@@@ file docs/specs/SPEC-001-x.md
+@@@ match [F5]
+@@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: spec_status "draft" is not one of Planned, Ready, In Progress, Unproven, Completed.
+@@@ absent ok    docs/specs/SPEC-tooling-001-x.md
+@@@ file docs/specs/SPEC-tooling-001-x.md
 ---
 type: Spec
-id: SPEC-001
+id: SPEC-tooling-001
 title: X
 description: A spec.
 spec_status: draft

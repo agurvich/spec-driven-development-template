@@ -1,0 +1,184 @@
+@@@ expect exit=0
+@@@ match 0 file(s) failed, 0 warning(s).
+@@@ file docs/specs/SPEC-tooling-001-a.md
+---
+type: Spec
+id: SPEC-tooling-001
+title: X
+description: A spec.
+spec_status: Completed
+depends_on: []
+---
+
+## Overview
+
+prose
+
+## Scope
+
+### In Scope
+
+- DECISION: x
+
+### Out of Scope
+
+- x
+
+## Functional Requirements
+
+### FR-001: x
+
+#### Acceptance Criteria:
+
+- [ ] x
+
+## Implementation Phases
+
+### Phase 1: x
+
+- x
+
+## Evidence
+
+- **Command:** `sh scripts/spec-lint.sh`
+- **Rebased onto:** 4f2c9e1
+- **Code:** 8a71d03
+- **Started:** 2026-11-14 09:12 UTC
+- **Finished:** 2026-11-14 09:13 UTC
+- **Result:** passed: 0 files failed
+
+@@@ file docs/specs/SPEC-tooling-002-b.md
+---
+type: Spec
+id: SPEC-tooling-002
+title: X
+description: A spec.
+spec_status: Unproven
+branch: build-b
+depends_on: [SPEC-tooling-001]
+---
+
+## Overview
+
+prose
+
+## Scope
+
+### In Scope
+
+- DECISION: x
+
+### Out of Scope
+
+- x
+
+## Functional Requirements
+
+### FR-001: x
+
+#### Acceptance Criteria:
+
+- [ ] x
+
+## Implementation Phases
+
+### Phase 1: x
+
+- x
+
+## Evidence
+
+- **Command:** not yet
+- **Rebased onto:** not yet
+- **Code:** not yet
+- **Started:** not yet
+- **Finished:** not yet
+- **Result:** not yet
+
+@@@ file docs/specs/SPEC-tooling-003-c.md
+---
+type: Spec
+id: SPEC-tooling-003
+title: X
+description: A spec.
+spec_status: In Progress
+branch: build-c
+depends_on: []
+---
+
+## Overview
+
+prose
+
+## Scope
+
+### In Scope
+
+- DECISION: x
+
+### Out of Scope
+
+- x
+
+## Functional Requirements
+
+### FR-001: x
+
+#### Acceptance Criteria:
+
+- [ ] x
+
+## Implementation Phases
+
+### Phase 1: x
+
+- x
+
+@@@ file docs/specs/SPEC-tooling-004-d.md
+---
+type: Spec
+id: SPEC-tooling-004
+title: X
+description: A spec.
+spec_status: Ready
+depends_on: [SPEC-tooling-005]
+---
+
+## Overview
+
+prose
+
+## Scope
+
+### In Scope
+
+- DECISION: x
+
+### Out of Scope
+
+- x
+
+## Functional Requirements
+
+### FR-001: x
+
+#### Acceptance Criteria:
+
+- [ ] x
+
+## Implementation Phases
+
+### Phase 1: x
+
+- x
+
+@@@ file docs/specs/SPEC-tooling-005-e.md
+---
+type: Spec
+id: SPEC-tooling-005
+title: X
+description: A spec.
+spec_status: Planned
+depends_on: []
+---
+

@@ -1,0 +1,50 @@
+@@@ expect exit=1
+@@@ match [F25]
+@@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: line 43: Started reads "2026-11-14 09:12 EST", which is neither a UTC date and time
+@@@ file docs/specs/SPEC-tooling-001-x.md
+---
+type: Spec
+id: SPEC-tooling-001
+title: X
+description: A spec.
+spec_status: Completed
+depends_on: []
+---
+
+## Overview
+
+prose
+
+## Scope
+
+### In Scope
+
+- DECISION: x
+
+### Out of Scope
+
+- x
+
+## Functional Requirements
+
+### FR-001: x
+
+#### Acceptance Criteria:
+
+- [ ] x
+
+## Implementation Phases
+
+### Phase 1: x
+
+- x
+
+## Evidence
+
+- **Command:** `sh scripts/spec-lint.sh`
+- **Rebased onto:** 4f2c9e1
+- **Code:** 8a71d03
+- **Started:** 2026-11-14 09:12 EST
+- **Finished:** 2026-11-14 09:13 UTC
+- **Result:** passed: 0 files failed
+

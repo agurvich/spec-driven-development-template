@@ -1,0 +1,58 @@
+# Builds the stats page from the whole history and publishes it to GitHub Pages, on every push to
+# main and by hand. The page is `python3 scripts/stats/build_stats.py`, standard library only.
+#
+# The deploy job runs only once the repo has turned the page on: set the repository variable
+# STATS_PAGES to `on` (Settings > Secrets and variables > Actions > Variables) after choosing
+# "GitHub Actions" as the Pages source. Until then the page is still built, so a spec-lint
+# failure or a broken script shows here, and nothing deploys, so main stays green.
+#
+# Without Actions, publish the same page by hand: run the command with --out <dir>, then push <dir>
+# alone, with an empty .nojekyll, as the only content of a gh-pages branch that Pages serves.
+
+name: Stats Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stats-pages
+  # A deploy is never cut off midway; a newer push waits its turn.
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The whole history: the commit count, the heatmap and the timeline are the repo's,
+          # not a shallow clone's, and the command stops on a shallow clone.
+          fetch-depth: 0
+          persist-credentials: false
+      # The pushed branches, so an Unproven spec's run is read from origin/<branch>.
+      - name: Fetch the branches
+        run: git fetch --no-tags origin '+refs/heads/*:refs/remotes/origin/*'
+      - name: Build the page
+        run: python3 scripts/stats/build_stats.py --out "$RUNNER_TEMP/stats"
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: ${{ runner.temp }}/stats
+
+  deploy:
+    needs: build
+    if: vars.STATS_PAGES == 'on'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

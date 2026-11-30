@@ -1,15 +1,15 @@
 @@@ expect exit=0
-@@@ match ok    docs/specs/SPEC-001-x.md
-@@@ match ok    docs/specs/SPEC-002-y.md
-@@@ match ok    docs/specs/SPEC-003-z.md
-@@@ match ok    docs/specs/SPEC-010-w.md
-@@@ file docs/specs/SPEC-001-x.md
+@@@ match ok    docs/specs/SPEC-tooling-001-x.md
+@@@ match ok    docs/specs/SPEC-tooling-002-y.md
+@@@ match ok    docs/specs/SPEC-tooling-003-z.md
+@@@ match ok    docs/specs/SPEC-tooling-010-w.md
+@@@ file docs/specs/SPEC-tooling-001-x.md
 ---
 type: Spec
-id: SPEC-001
+id: SPEC-tooling-001
 title: X
 description: A spec.
-spec_status: Draft
+spec_status: Ready
 depends_on: []
 arc: reports
 arc_order: 1
@@ -31,14 +31,14 @@ prose
 
 prose
 
-@@@ file docs/specs/SPEC-002-y.md
+@@@ file docs/specs/SPEC-tooling-002-y.md
 ---
 type: Spec
-id: SPEC-002
+id: SPEC-tooling-002
 title: X
 description: A spec.
-spec_status: Draft
-depends_on: [SPEC-001]
+spec_status: Ready
+depends_on: [SPEC-tooling-001]
 arc: reports
 arc_order: 2
 ---
@@ -59,13 +59,13 @@ prose
 
 prose
 
-@@@ file docs/specs/SPEC-003-z.md
+@@@ file docs/specs/SPEC-tooling-003-z.md
 ---
 type: Spec
-id: SPEC-003
+id: SPEC-tooling-003
 title: X
 description: A spec.
-spec_status: Draft
+spec_status: Ready
 depends_on: []
 arc: audit
 arc_order: 1
@@ -87,14 +87,14 @@ prose
 
 prose
 
-@@@ file docs/specs/SPEC-010-w.md
+@@@ file docs/specs/SPEC-tooling-010-w.md
 ---
 type: Spec
-id: SPEC-010
+id: SPEC-tooling-010
 title: X
 description: A spec.
-spec_status: Draft
-depends_on: [SPEC-001, SPEC-003]
+spec_status: Ready
+depends_on: [SPEC-tooling-001, SPEC-tooling-003]
 arc: reports
 arc_order: 10
 ---

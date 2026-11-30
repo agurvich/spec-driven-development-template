@@ -3,6 +3,7 @@
 
 ## Spec & plan
 - Spec: SPEC-XXX
+- Head commit: <sha> · not re-reviewed since the diff reviews: <what, or "nothing">
 - [ ] Maps to the validated implementation plan for this spec (no scope creep)
 - [ ] No new Open Questions introduced — emergent issues were resolved in-session (and the spec updated if scope changed)
 
@@ -37,6 +38,14 @@
       (name any job that cannot, rather than ticking it)
 - [ ] Any gate this PR adds ships fixtures asserting its failure text, including a silence case
 
+## Real run (a build branch only)
+- [ ] The spec's real run passed on this branch, rebased onto `main` after the spec went Unproven, and
+      its Evidence section records it (`docs/process/spec-lifecycle.md` → *The real run*) — or: not a
+      build branch (a spec, status or docs PR)
+
 ## Landing
-- [ ] Watching this PR to green — will merge once CI passes **and** every Owed item above is settled
-- [ ] Will confirm `main` is green after merge (and fix immediately with a new PR if it isn't)
+- [ ] Watching this PR to green — it merges once CI passes **and** every Owed item above is settled:
+      by this session when it works alone, by the orchestrator when more than one session runs (the
+      link is sent to it; this session never merges)
+- [ ] `main` is confirmed green after a merge that changes code (a doc-only merge: its local lints),
+      and fixed immediately with a new PR if it isn't

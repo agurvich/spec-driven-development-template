@@ -3,17 +3,21 @@ name: spec-driven
 description: >-
   Spec-driven development workflow with guardrails. Use when (a) setting up / bootstrapping a repo for
   spec-driven work, (b) authoring or refining a spec, (c) starting to build a spec, (d) completing a
-  spec, or (e) running several agent sessions against one repo at once. Provides a template repo layout (CLAUDE.md, layered docs/, spec + completion templates), a
+  spec, (e) running several agent sessions against one repo at once, (f) running as the orchestrator
+  of a project, or (g) running an evidence session before a spec is written. Provides a template repo layout (CLAUDE.md, layered docs/, spec + completion templates), a
   POSIX spec-lint (CI) and docs-lint (a local pre-push gate, deliberately not CI), plus a CI workflow
   + PR template. Enforces: specs are fully specified before build
   (no Open Questions), spec/plan/diff each pass a blocking fresh-context review gate, the diff review
   gates the push rather than the merge, builds run off a reviewed plan straight to completion (no
-  per-phase checkpoints), every PR is watched and merged on green, main is always watched, and the
+  per-phase checkpoints), seven spec statuses set by status merges, a real run before a spec's code
+  merges, only the orchestrator merges when several sessions run (a lone session merges its own PR
+  on green), the SDD Operator alone makes the decisions it owns, main is always watched, and the
   always-loaded tier stays lean (budget + a register of one file per decision, its fences in a generated index).
   Triggers on phrases like "set up
   spec-driven", "scaffold the docs structure", "write a spec", "start SPEC-XXX", "build this spec",
   "complete the spec / run the completion ritual", "run several agents at once", "build the X
-  arc", "which agent should review this".
+  arc", "which agent should review this", "run as orchestrator", "onboard this project",
+  "run an evidence session".
 ---
 
 # Spec-Driven Development
@@ -53,6 +57,12 @@ When a repo has no spec-driven docs yet:
 3. Fill in the placeholders in `CLAUDE.md` (Project Overview, Layout, Tech Stack, Code Conventions,
    Common Commands) from what the repo actually is — detect the language/build/test/lint tooling from
    the manifest (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, …) rather than guessing.
+   **Ask the SDD Operator for the project's systems** — the closed list a spec id names
+   (`SPEC-<system>-NNN`) — and write each as a row in `docs/process/authoring-a-spec.md`'s system table
+   and a word in `SYSTEMS` at the top of `scripts/spec-lint.sh`. `tooling` ships, with the four
+   tooling specs that own the method (`docs/specs/SPEC-tooling-*`) and the Planned stubs for the two
+   not yet written; keep them, since every rule in `docs/process/` names its owner among them
+   (`docs/process/ownership.md`).
 4. Seed `docs/architecture.md` from any existing design notes the repo already has; otherwise leave the
    sectioned stub.
 5. Wire `spec-lint` into CI (add a step to the repo's workflow, or keep the standalone `spec-lint.yml`
@@ -76,7 +86,10 @@ When a repo has no spec-driven docs yet:
    passes cleanly on a fresh scaffold — docs-lint only until the shipped rulebooks' `stale_after`
    date, after which it fails them until their sources are re-read: `docs/process/knowledge-layout.md`
    → *Rulebooks*). Then run `sh scripts/spec-lint-test.sh`, `sh scripts/docs-lint-test.sh`,
-   `sh scripts/pr-queue-test.sh` and `sh scripts/pr-queue/install-test.sh`. The two doc-linter
+   `sh scripts/pr-queue-test.sh`, `sh scripts/pr-queue/install-test.sh` and
+   `python3 -m unittest discover -s tests/stats` (the stats page, `scripts/stats/build_stats.py`;
+   Python 3 standard library only, the scaffold's one non-`sh` dependency). The stats page publishes
+   to GitHub Pages only once the repository variable `STATS_PAGES` is `on`; enable Pages first. The two doc-linter
    corpora hold a case floor and fail when the fixtures did not arrive; for the two queue corpora
    **check the case COUNTS, not the exit status** — each reports "N passed", and an N of 0 there
    exits 0 exactly like a healthy one.
@@ -153,6 +166,8 @@ site was found only after three review frames. A pointer cannot drift from what 
 | Job | Read |
 |---|---|
 | Author or refine a spec | `docs/process/authoring-a-spec.md` |
+| What the SDD Operator decides, who owns each rule, which document wins | `docs/process/ownership.md` |
+| An evidence session | `docs/process/authoring-a-spec.md` → *What an evidence session does* |
 | Build a spec, start to finish | `docs/process/session-rhythm.md` |
 | Any review gate — spec, plan, grouping, diff | `docs/process/reviewer-contract.md` |
 | Watch PRs, watch `main` | `docs/process/session-rhythm.md` → *Landing the spec* |
@@ -160,7 +175,8 @@ site was found only after three review frames. A pointer cannot drift from what 
 | Several sessions on one repo | `docs/process/several-agents.md`, then `scripts/pr-queue/PROTOCOL.md` |
 | Build a whole arc | `docs/process/several-agents.md` → *Running an arc through* |
 | Which agent does which job | `docs/process/agent-roles.md` |
-| What a spec's status means | `docs/process/spec-lifecycle.md` |
+| What a spec's status means, the status merge, the real run | `docs/process/spec-lifecycle.md` |
+| Run as orchestrator | §7 below, then `docs/process/several-agents.md` → *The orchestrator* |
 
 In a scaffolded repo those files are present and its `CLAUDE.md` already imports the router and the
 session rhythm, so both are in context at launch. **If they are not there, the repo has not been
@@ -174,20 +190,25 @@ things that are true of operating this skill rather than of the method.
 
 Write from `docs/templates/spec-template.md` (before scaffolding, this skill's
 `template/docs/templates/spec-template.md`), then follow `docs/process/authoring-a-spec.md` — it carries
-what makes a spec buildable, the 3–6 FR aim and the split above 8, and the reviewer gate that stands
-between Draft and Draft-ready. Fill in its frontmatter (`docs/process/knowledge-layout.md`), run
+what makes a spec buildable, the 3–6 FR aim and the split the SDD Operator decides above 8, and the
+three steps between Draft and Ready: the reviewer gate, then the voice pass, then the SDD Operator,
+whose call Ready is. A spec is written on its own spec branch, and its Draft fails `spec-lint`
+there until the SDD Operator calls it ready. Fill in its frontmatter (`docs/process/knowledge-layout.md`), run
 `sh scripts/gen-index.sh` — the spec index is generated, never edited — and `sh scripts/spec-lint.sh`
 before handing off.
 
-🔴 **In the template repo itself, its own specs live in `template-specs/`, not `docs/specs/`,** and
-that folder's `README.md` governs them. There is no index to regenerate, and the lint is
-`sh scripts/spec-lint.sh template-specs`: the bare command reads the empty `docs/specs/` and exits 0
-over nothing.
+🔴 **In the template repo itself, its specs are the tooling specs that ship with the scaffold:**
+edit them under `template/docs/specs/`, sync, and regenerate the index at the root and copy it into
+the payload (or regenerate in both), since `docs/specs/` is mirrored like the rest.
 
 ## 2. Build a spec (plan-gated)
 
-Only when told to build — a Draft spec sitting in the repo is not a signal to start. Being told to
-build an arc is being told to build each of its specs in `arc_order` (§5).
+Only on the SDD Operator's go-ahead — a Ready spec sitting in the repo is not a signal to start, and
+one whose `depends_on` names a spec not yet Completed is Blocked. Being told to build an arc is the
+go-ahead for each of its specs in `arc_order` (§5). A build runs in its own session, never a subagent.
+It sets In Progress on `main` by a status merge, not in the build branch's first commit; once its
+diff reviews pass it sets Unproven, rebases, and runs the spec's real run; its code merges only once
+that run has passed, as Completed (`docs/process/spec-lifecycle.md`).
 
 Follow `session-rhythm.md` from the top: it carries the fetch-and-branch step, the plan and the PR
 grouping that gate the start, the run-to-completion rule, the two diff frames that gate the push, and
@@ -197,32 +218,37 @@ for a change that removes things.
 
 🔴 **In the template repo itself, `sh scripts/check-mirror.sh` is a pre-push gate too.** CI runs it,
 the scaffold's own `CLAUDE.md` cannot name it (derived projects delete it), and every edit under
-`template/` owes a `sh scripts/sync-from-skill.sh` before it passes. When the spec being built is one
-of the template's own (`template-specs/`), `sh scripts/spec-lint.sh template-specs` is a pre-push gate
-as well: the bare `sh scripts/spec-lint.sh` reads the empty `docs/specs/` and exits 0 over nothing.
-And when the change touches `scripts/check-mirror.sh` itself, `sh scripts/check-mirror-test.sh` is a
+`template/` owes a `sh scripts/sync-from-skill.sh` before it passes. And when the change touches `scripts/check-mirror.sh` itself, `sh scripts/check-mirror-test.sh` is a
 pre-push gate: it is that check's fixture corpus and mutation sweep, CI runs it before the mirror
 check, and it is root-only, so the scaffold's `CLAUDE.md` cannot name it either. A check added to
 `check-mirror.sh` owes that file a case and a plant — the sweep breaks only the checks it has a
 plant for, so green from it says nothing about one it was never told of. A change to any
 script with a `trap` owes `sh scripts/signal-test.sh` for the same reason — CI runs it in the same
-workflow, with its `--self-test` first.
+workflow, with its `--self-test` first. A change to `examples/`, `scripts/build-showcase.sh` or anything the stats
+page reads owes `sh scripts/build-showcase.sh <out-dir>`, which builds this repo's own stats page with
+the example specs added; `sh scripts/publish-showcase.sh <remote>` pushes it to that remote's
+`gh-pages` branch, which Pages serves.
 
 ## 3. Watch PRs and watch main
 
-`session-rhythm.md` → *Landing the spec*. Nothing here to add.
+`session-rhythm.md` → *Landing the spec*. A session working alone merges its own PR on green; when
+more than one session runs, it sends the orchestrator the PR's link and only the orchestrator merges
+(§7). A merge that changes only spec or doc text gets the local lints and no CI watch.
 
 ## 4. Completion ritual
 
-`completion-ritual.md`, in one pass when a spec is done. Nothing here to add, with one exception.
+`completion-ritual.md`, in one pass, inside the reviewed diff — before the spec goes Unproven, so the
+diff reviews read it. After the real run only the Evidence lines and the status change, and the
+merge after a passed run sets Completed.
 
-🔴 **In the template repo itself, a spec in `template-specs/` is completed by that folder's
-`README.md`, not by the ritual as written.** Most of the ritual's steps write to scaffold files, which
-ship to every derived project; the README says which steps apply and where.
+🔴 **In the template repo itself, the ritual's edits go under `template/` and are synced**, because
+the tooling specs, their delivery docs and the ownership table ship to every derived project.
 
 ## 5. Running several agents on one repo
 
-Only when the user asks for it. The default is one spec in flight; this is the deliberate exception.
+Only when the SDD Operator asks for it. The default is one spec in flight; this is the deliberate
+exception. Whenever more than one session runs, one of them is the orchestrator (§7), and only it
+merges and archives: every other session pushes, opens its PR and sends the orchestrator the link.
 `several-agents.md` carries why the remote is serialised, what the lock covers and what the hook
 refuses; `scripts/pr-queue/PROTOCOL.md` carries the four commands, the branch-pattern setting and the
 configuration seams for a project that is not on GitHub.
@@ -231,12 +257,12 @@ Install it once, before launching anyone — `sh scripts/pr-queue/install.sh` (t
 `'<branch-regex>'` defaults to `.`, every branch; a narrowed one fails open the day branch naming
 moves on) — and brief every session from `docs/templates/multi-agent-briefing.md`.
 
-**Running an arc through** is the same exception, and the user asking for the arc is the ask. The
-session told orchestrates: it starts one build session per spec, and at the outset and each time a
+**Running an arc through** is the same exception, and the SDD Operator asking for the arc is the ask,
+and its go-ahead for each spec in it. The session told orchestrates, and merges each PR on green: it starts one build session per spec, and at the outset and each time a
 spec lands it starts every spec now ready without asking, independent specs in parallel and the rest
 one at a time in `arc_order`. It stops and asks if a session ends blocked, without its spec
-landed or waiting on an answer, `main` is red, or the next spec is not `Draft`. `several-agents.md` → *Running an arc
-through* carries what makes a spec ready and two specs independent, installing the queue first, what
+landed or waiting on an answer, `main` is red, or the next spec is not `Ready`. `several-agents.md` → *Running an arc through*
+carries what makes a spec ready and two specs independent, installing the queue first, what
 counts as landed (checked on `origin/main`, never taken from the session's report), archiving
 finished sessions, and the end of the arc.
 
@@ -253,22 +279,84 @@ a refusal before anything was copied: a blank or uncompilable pattern, or a lock
 
 `agent-roles.md` is the authority: each artifact goes to the subagent role from `.claude/agents/`
 that table names. Every role declares `model: inherit`, so every subagent runs on the model that
-started the task; pass no `model` on an Agent call.
+started the task; pass no `model` on an Agent call. A spec's build is not an artifact: it runs in a
+session of its own, which the SDD Operator can open, watch and message.
+
+## 7. Run as orchestrator
+
+When the SDD Operator starts a session to run a project — "run as orchestrator", "onboard this
+project" — or more than one session will work one repo. The orchestrator is the one session that
+merges to `main` and archives sessions; it builds nothing itself. A project worked by one session
+alone has no orchestrator, and that session merges its own PR.
+
+1. **Rename this session `[Orchestrator] <project>` first**, before anything else, so the SDD
+   Operator can tell it from the sessions it will start.
+2. **An empty folder** is scaffolded first: run §0 in full — the scaffold, `git init`, a GitHub
+   remote, language CI — before anything else, and ask the SDD Operator for the system list there
+   (§0 step 3), since that list is its call.
+3. **A scaffolded project**: read `CLAUDE.md` (it imports the router and the session rhythm), then
+   `docs/process/ownership.md` and `docs/process/several-agents.md`. Confirm CI is green on `main`
+   and investigate any failure before starting anything. Install the PR queue
+   (`sh scripts/pr-queue/install.sh`) before the first session starts.
+4. **Bring the method up to date** at each session start: compare this repo's generic parts of
+   `docs/process/`, `docs/templates/` and `scripts/` with this skill's `template/`, and bring over
+   what changed by a normal PR in this repo. A ruling about method made here goes, as well, to the
+   skill's source repository as a PR (`docs/process/ownership.md` → *One source of method across
+   projects*). The skill's installed copy is updated only from a clean checkout of that source's
+   `main`, never from a working copy with a branch open.
+5. **Run the work** by `docs/process/several-agents.md` → *The orchestrator*: one session per spec,
+   each in its own worktree off fresh `origin/main` and briefed from
+   `docs/templates/multi-agent-briefing.md`, since a session knows only its brief and the repo;
+   merge each PR on green, run the gates on `main`, archive the session and confirm its worktree
+   folder is gone. Only the SDD Operator's go-ahead starts a build (`docs/process/ownership.md`).
+6. **Put every fact learned in chat into the repo's docs**, never into memory alone. Memory belongs
+   to one project folder on one machine, and the next orchestrator — on this project or another —
+   starts with none of it (`docs/process/ownership.md` → *Where a ruling goes*).
+
+**Claude desktop app limits.** These are facts about the Claude desktop app, not about the method;
+each one meets a new orchestrator as a failure unless it knows it first:
+
+- A session cannot be started from a turn that another session's message or an automated event
+  began: the app allows only a proposal card, which waits for the SDD Operator's click.
+- The wrap-up box's one-line question with buttons goes unread: it strips the context.
+- Remote Control stays off on every session you start.
+
+## 8. Run an evidence session
+
+When a spec will rest on something nobody has measured or opened yet — a source, the data, a tool —
+before the spec is written. Follow `docs/process/authoring-a-spec.md` → *What an evidence session
+does*: one question, one doc in `docs/evidence/` from `docs/templates/evidence-template.md`, every
+fact labelled, the SDD Operator's rulings quoted with date and place, and every unsettled point given
+an owner and a decision. Add its row to `docs/evidence/INDEX.md`. The doc goes through the diff review
+like any other and merges before the spec that cites it, or travels on that spec's branch.
 
 ## spec-lint reference
 
-`scripts/spec-lint.sh [dir]` (default `docs/specs`). **FAIL** (exit 1): a spec whose frontmatter the
-shared reader refuses, or that lacks `type: Spec`, an `id` equal to its filename prefix, `title`,
-`description`, a `spec_status` of Draft, In Progress or Completed, or a `depends_on` list naming specs
-that exist (not itself); arc keys that are half-present, malformed, ambiguous (two specs in one place)
-or that contradict a dependency; two files with one id; a bold header line (`**Status:** …`) left in
-the body; a spec missing a required section (`## Overview`, `## Scope`, `## Functional Requirements`,
-`## Implementation Phases`), or containing an `Open Questions` / `Checkpoint` heading. **ERROR** (exit
-2): the reader (`scripts/frontmatter.awk`) is missing, fails, or returns no verdict, or a signal (HUP, INT, PIPE or TERM) stopped the run. **WARN** (exit 0): unfilled placeholders, a
-spec with FRs but no acceptance criteria anywhere in it, and a spec carrying more than
-`FR_CEILING` (8) distinct FRs. POSIX `sh` — no runtime dependency. `scripts/spec-lint-test.sh` is its
-fixture corpus (`tests/spec-lint/*.case`, plus an unfilled copy of the spec template as a live case):
-CI runs it before the lint, and a change to the linter runs it locally.
+`scripts/spec-lint.sh [dir]` (default `docs/specs`). Its checks are numbered F1–F31, and each FAIL
+line names its check as `[F<n>]`, its file and, where there is one, its line. **FAIL** (exit 1): a spec whose frontmatter
+the shared reader refuses, or that lacks `type: Spec`, `title`, `description` or `depends_on`; an
+`id` that is not `SPEC-<system>-NNN` with a system from `SYSTEMS` (set at the top of the script;
+`tooling` ships) or not the filename prefix; two files with one id; a `spec_status` other than
+Planned, Ready, In Progress, Unproven or Completed — Draft and Blocked each fail with a message of
+their own, since neither is ever written on `main`; a `depends_on` that is not a flow list, names a
+malformed id, no spec, itself, or a later spec in its own arc, or closes a cycle; arc keys that are
+half-present, malformed or ambiguous; `branch` missing while In Progress or Unproven, or present at
+any other status; a Planned stub with a body; a bold header line or a `# ` title line in the body; a
+missing required section (`## Overview`, `## Scope`, `## Functional Requirements`,
+`## Implementation Phases`) or an `Open Questions` / `Checkpoint` heading; an open code fence; an In
+Scope bullet without `NEW FEATURE:`, `FEATURE ENHANCEMENT:`, `REMOVAL:` or `DECISION:`; a criterion
+tagged with a merge other than `(Ready merge)`; an id named in the body that is malformed or names no
+spec file; and the Evidence section's shape — last, its six lines in order, no second one, the first
+four all `not yet` or all filled, UTC stamps, present for every Completed spec, with no `not yet` and a Result
+beginning `passed:`; and a spec directory that does not
+exist. A Planned stub is held to its
+frontmatter only. **ERROR** (exit 2): the reader (`scripts/frontmatter.awk`) is missing, fails, or
+returns no verdict, or a signal (HUP, INT, PIPE or TERM) stopped the run. **WARN** (exit 0): unfilled
+placeholders, a spec with FRs but no acceptance criteria anywhere in it, and a spec carrying more
+than `FR_CEILING` (8) distinct FRs. POSIX `sh` — no runtime dependency.
+`scripts/spec-lint-test.sh` is its fixture corpus (`tests/spec-lint/*.case`, a failing and a silent
+case for each check, plus an unfilled copy of the spec template as a live case): CI runs it before
+the lint, and a change to the linter runs it locally. The check list is SPEC-tooling-000 FR-005.
 
 ## docs-lint reference
 
@@ -283,8 +371,8 @@ reader refuses or that lacks `type: Decision`, `title` or a `description` — it
 above its `## History`; a History missing, undated, out of newest-first order or not last; a `# `
 title line in a body; a `.md` flat under `docs/decisions/`, one a level below an area, or one named
 `index.md` or `log.md`; a pointer in a fence that resolves to nothing; an area whose `governs` globs
-have no matching rule, or a rule for an area that governs none; a `spec_status: Completed` spec with no
-`docs/spec-delivery/SPEC-NNN-*.md`, or a spec whose `spec_status` cannot be read; a generated index
+have no matching rule, or a rule for an area that governs none; a `spec_status: Completed` spec
+with no `docs/spec-delivery/<id>-*.md`, or a spec whose `spec_status` or id cannot be read; a generated index
 (`docs/specs/index.yaml`, `docs/decisions/index.yaml`) missing, stale or refused by `gen-index.sh`, or a
 stub at the old `docs/specs/INDEX.md`; a rulebook under `docs/best-practices/` without its frontmatter, with a footnote
 that names no source or a source nothing cites, or past its `stale_after` (the one check that reads
@@ -305,8 +393,8 @@ cells, a second table or a row whose Agent cell names a model, a leftover
 agent or decision file in a subdirectory of its tree (dotfiles there are checked like any other file);
 and, in any standing doc, script or workflow file, a dated measurement — `measured` or `as of`
 beside an ISO date — with no short commit SHA in the same paragraph, bullet or comment block
-(frozen records under `docs/specs`, `docs/spec-delivery` and `docs/templates` are exempt, and so
-is `tests/`). **ERROR** (exit 2): the reader or the index generator is missing, fails, or returns no verdict, or a signal (HUP, INT, PIPE or TERM) stopped the run. Nothing is exempt: the shipped example area and decision are conformant, so a
+(frozen records under `docs/specs`, `docs/spec-delivery`, `docs/templates` and `docs/evidence` are
+exempt, and so is `tests/`). **ERROR** (exit 2): the reader or the index generator is missing, fails, or returns no verdict, or a signal (HUP, INT, PIPE or TERM) stopped the run. Nothing is exempt: the shipped example area and decision are conformant, so a
 fresh scaffold is green by conformance. **`scripts/docs-lint-test.sh` is its fixture corpus — run it after any change to
 `docs-lint.sh`.** The linter passing against your own docs says nothing about whether its checks
 work; the corpus is what says that. The budgets are **ratchets against accretion**: when one fires because a doc grew a line at a time, cut and re-ratchet at the new

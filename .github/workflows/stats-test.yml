@@ -1,0 +1,40 @@
+# Runs the stats page's unittest suite (tests/stats/) on pull requests and pushes to main that
+# touch the command, its tests, or what it reads with: the frontmatter reader and spec-lint.
+# Python 3 standard library only; the runner's own python3 is enough.
+
+name: Stats Test
+
+on:
+  pull_request:
+    paths:
+      - "scripts/stats/**"
+      - "tests/stats/**"
+      - "scripts/frontmatter.awk"
+      - "scripts/spec-lint.sh"
+      - ".github/workflows/stats-test.yml"
+      - ".github/workflows/stats-pages.yml"
+  # The same filter as above. If this check is marked REQUIRED for the branch, remove the
+  # `paths:` filter from `pull_request`: a workflow skipped by path filtering leaves its check
+  # Pending and blocks the merge.
+  push:
+    branches: [main]
+    paths:
+      - "scripts/stats/**"
+      - "tests/stats/**"
+      - "scripts/frontmatter.awk"
+      - "scripts/spec-lint.sh"
+      - ".github/workflows/stats-test.yml"
+      - ".github/workflows/stats-pages.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  stats-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run the stats tests
+        run: python3 -m unittest discover -s tests/stats -v

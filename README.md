@@ -11,6 +11,14 @@ diff, land it on green CI, record what shipped.*
 You do not need prior experience with coding agents to use this. The sections below explain each
 concept before it's used.
 
+> **See a project in motion:** [the stats page](https://alexbgurvi.ch/spec-driven-development-template/)
+> is built from this repository and published by `scripts/publish-showcase.sh`, which builds it locally
+> and pushes it to the `gh-pages` branch — no GitHub Actions minutes. It shows the tooling specs the scaffold ships
+> beside a handful of **example specs** from two made-up systems (`shop` and `web`), one at each status —
+> Planned, Ready, Blocked, In Progress, Unproven and Completed — so you can see what a project at
+> several stages looks like. The examples live in `examples/` and never ship in the scaffold; Draft
+> does not appear, because a Draft never reaches `main`.
+
 > **Built for Claude specifically.** It relies on conventions that are Claude's, not generic AI
 > features: a `CLAUDE.md` file that Claude loads automatically at the start of every session, `@docs/…`
 > references — two of them imports that load with it, the rest pointers Claude opens only when a
@@ -118,14 +126,14 @@ at `docs/specs/SPEC-XXX-<name>.md` and are the unit of work here.
 A spec is one coherent slice of behavior, not a feature's entire surface. Aim for three to six
 functional requirements; past eight, the repair is a second spec beside it, recorded as an *arc*
 (defined below), not a longer first one. Requirement IDs are spec-local, so the second spec restarts at FR-001 and
-dependencies are cited as "SPEC-003 FR-002" rather than by a bare number.
+dependencies are cited as "SPEC-api-003 FR-002" rather than by a bare number.
 
 **Fresh-context review.** Handing an artifact to a Claude session that has not seen it being made,
 and asking it to find problems. This matters because an agent reviewing its own work treats its own
 output as intended and rubber-stamps it. In practice the reviewer is either a new session or a
 **subagent** — a helper session the main one spawns, with its own blank context.
 
-**Agent roles.** The main session is an *orchestrator*: it hands each artifact to a subagent in the
+**Agent roles.** The session working a task hands each artifact to a subagent in the
 role the job calls for — `spec-author` writes specs and docs, `reviewer` reviews, `implementer` plans
 and builds, `scout` enumerates — from a table in `docs/process/agent-roles.md`. Every role declares
 `model: inherit`, so every subagent runs on the model that started the task.
@@ -155,7 +163,8 @@ every script, and a line it cannot classify fails rather than being skipped.
 
 **spec-lint.** A small shell script (`scripts/spec-lint.sh`) that checks specs mechanically. It
 **fails** a spec whose frontmatter is malformed or inconsistent (an id that does not match its
-filename, a status outside Draft / In Progress / Completed, a dependency on a spec that does not
+filename or names no system on the project's list, a status outside Planned / Ready / In Progress /
+Unproven / Completed (Draft and Blocked are never written on `main`), a dependency on a spec that does not
 exist, an ambiguous arc order), a spec missing a required section, or one carrying an "Open
 Questions"/"Checkpoint" heading, and
 **warns** on unfilled template placeholders, on a spec with requirements but no acceptance criteria
@@ -176,25 +185,32 @@ formatter, linter, type-checker, and tests.
 ## The workflow
 
 ```
-specify → plan → review the plan → build → review the diff → push → land on green → record
+specify → review → voice pass → Ready → plan → review the plan → build → review the diff → real run → push → land on green
 ```
 
 Read as who does what:
 
 | Stage | You | Claude |
 |---|---|---|
-| **Specify** | Say what you want. Answer the questions the spec surfaces. Approve the result. | Drafts the spec, sends it to **one** fresh-context reviewer, runs spec-lint, adds it to the index. |
+| **Specify** | Say what you want. Answer the questions the spec surfaces. Call it **Ready** when it is. | Drafts the spec on its own branch, sends it to **one** fresh-context reviewer, then a voice pass that rewrites it in your voice, and only then brings it to you. Merges it as Ready once you say so. |
 | **Plan** | Nothing, usually. | Turns the spec's phases into an implementation plan, checks it covers every requirement, sends it to **one** fresh-context reviewer. Sends the pull-request grouping through a narrower pass of its own. |
-| **Build** | Answer escalations. Otherwise let it run. | Branches from `main`, works the plan's phases straight through, deciding reversible details itself and stopping only for choices that would change the product. |
+| **Build** | Say go. Answer escalations. Otherwise let it run. | Marks the spec In Progress on `main` by a small status merge, branches, works the plan's phases straight through, deciding reversible details itself and stopping only for choices that would change the product. |
 | **Review** | Nothing. | Commits locally, runs your formatter, linter, type-checker and tests, then sends the diff to **two** fresh-context reviewers in **different frames**, fixing or explicitly rejecting every finding. |
-| **Land** | Nothing. | Pushes, opens the PR, watches it to green, merges, then confirms `main` is still green. |
-| **Record** | Nothing. | Marks the spec complete, updates the index, writes a short delivery note, adds any reusable component to the inventory. |
+| **Record** | Nothing. | Writes the short delivery note and any inventory row inside the reviewed diff, so the reviewers read them too. |
+| **Real run** | Nothing, unless the run must repeat after `main` moved — that is your call. | Marks the spec Unproven, rebases, and runs the spec for real — its command as it is really run, or a tooling spec's gates — and records the run in the spec's Evidence section. A spec's code never merges before its run passes. |
+| **Land** | Nothing. | Pushes, opens the PR, watches it to green. Working alone, it merges and marks the spec Completed; with several sessions running, it sends the link to the orchestrator, which alone merges. |
 
 Four points are worth stating outright, because they're what make this different from asking an agent
 to just build something:
 
 **One spec in flight at a time.** You finish and merge before starting the next. Parallel specs
-produce conflicting assumptions about the same code.
+produce conflicting assumptions about the same code. A spec waiting only on its real run (Unproven)
+does not count: the next may start.
+
+**You are the SDD Operator.** Some decisions belong to whoever owns the work — calling a spec ready,
+saying go, reopening a finished spec, any product-changing call, every ruling about how the work is
+done. Claude asks you for those, one at a time with a recommendation, and decides everything else
+itself (`docs/process/ownership.md`).
 
 **Two gates on starting, two reviews before pushing — and in between, it runs.** The plan is reviewed
 before the first line of code, and the PR grouping and the diff are both reviewed before the first
@@ -217,6 +233,12 @@ file layout, which helper to reuse — Claude decides in-session and updates the
 Something that changes behavior you'd notice, or has no clearly-right answer, stops the build and
 comes to you with options and a recommendation.
 
+**A spec has seven statuses.** Planned (a number reserved), Draft (being written, on its own branch),
+Blocked (Ready, but waiting on a spec it depends on), Ready (you called it ready), In Progress (being
+built), Unproven (built and reviewed, its real run pending) and Completed (its run passed and it
+merged). Draft and Blocked never appear on `main`. Every spec's id names its system,
+`SPEC-<system>-NNN`, from a closed list you set (`docs/process/authoring-a-spec.md`).
+
 The full method, with the reasoning behind each rule, is in [`docs/process/`](docs/process/INDEX.md),
 one file per part. The router and the session rhythm load with `CLAUDE.md`; the rest is pulled when
 the router's table says.
@@ -238,10 +260,10 @@ the router's table says.
    which is why the shipped copy is inert. Until you do this, "green CI" in your project means only
    that spec-lint passed — and spec-lint knows nothing about your code. (`docs-lint` runs locally
    before a push, not in CI.)
-5. **Delete the mirror machinery and the template's own specs.** Remove `scripts/check-mirror.sh`,
+5. **Delete the mirror machinery.** Remove `scripts/check-mirror.sh`,
    `scripts/check-mirror-test.sh`, `scripts/sync-from-skill.sh`,
-   `.github/workflows/check-mirror.yml`, `scripts/signal-test.sh`, `.claude-plugin/` and
-   `template-specs/`. The first four keep *this* template's two copies of the scaffold in step: the
+   `.github/workflows/check-mirror.yml`, `scripts/signal-test.sh`, `.claude-plugin/`, and the showcase
+   (`examples/`, `scripts/build-showcase.sh`, `scripts/publish-showcase.sh`). The first four keep *this* template's two copies of the scaffold in step: the
    mirror check, the test of that check, the script that copies one over the other, and the workflow
    that runs them. In your project the check will fail, because it compares the root files against
    the copy inside the skill, so it goes red the moment you customize `CLAUDE.md` in step 2.
@@ -249,9 +271,13 @@ the router's table says.
    shell scripts it checks stay with you. It goes because the workflow you are deleting is the only
    thing that runs it, and its job is to check this template's own scripts, which reach you already
    checked.
-   `.claude-plugin/` publishes this template's skill, which your project does not do.
-   `template-specs/` holds the specs for changes to the template itself; your project's specs go in
-   `docs/specs/`. If you use the plugin (see *Making the skill available*), delete
+   `.claude-plugin/` publishes this template's skill, which your project does not do, and the
+   showcase builds this repository's own stats page with example specs in it; your project's page is
+   `.github/workflows/stats-pages.yml`, turned on by the repository variable `STATS_PAGES` — or, with
+   no Actions, `python3 scripts/stats/build_stats.py --out <dir>` and a push of `<dir>` to a
+   `gh-pages` branch that Pages serves.
+   Keep the tooling specs in `docs/specs/` (`SPEC-tooling-*`): they own the method your project runs
+   by. If you use the plugin (see *Making the skill available*), delete
    `.claude/skills/spec-driven/` too, so the project does not carry a second copy that goes stale;
    otherwise keep it — that's the skill Claude uses.
 6. Trim `docs/best-practices/` to the domains you actually use — a Python library doesn't need the
@@ -329,29 +355,33 @@ A realistic sequence, so you know what to expect. Everything in quotes is what y
 
 **1. Ask for a spec.**
 
-> Draft SPEC-001 for a CSV export button on the reports page, from the spec template.
+> Draft SPEC-reports-001 for a CSV export button on the reports page, from the spec template.
 
-Claude writes `docs/specs/SPEC-001-csv-export.md` and comes back with questions it could not decide
+(`reports` is a system you added to the closed list when the project was set up; a spec id always
+names one.) Claude writes `docs/specs/SPEC-reports-001-csv-export.md` on a spec branch and comes back with questions it could not decide
 for you — which columns, what happens when the report is empty, whether the file downloads or emails.
 Answer them. These are the decisions that would otherwise have been made silently inside the
 implementation.
 
-Claude then sends the spec to a fresh-context reviewer, applies or rejects the findings, runs
-spec-lint, and regenerates `docs/specs/index.yaml` from the spec's frontmatter. The spec's status is `Draft`.
+Claude then sends the spec to a fresh-context reviewer, applies or rejects the findings, sends it to
+a voice pass that rewrites it in your voice, and only then shows it to you. The spec's status is
+`Draft`, which spec-lint refuses on purpose: a Draft never reaches `main`.
 
 If the feature needs more than eight requirements, expect Claude to propose splitting it into two
-specs with a recorded build order rather than handing you one long one.
+specs with a recorded build order; whether and where to split is yours to decide.
 
-**2. Read it.** This is the moment your review is cheapest. Look at the Out of Scope list and the
-acceptance criteria in particular: a criterion you can't imagine failing is one that isn't really
-testing anything.
+**2. Read it, and call it ready.** This is the moment your review is cheapest. Look at the Out of
+Scope list and the acceptance criteria in particular: a criterion you can't imagine failing is one
+that isn't really testing anything. When you're satisfied, say it is ready; Claude sets `Ready`,
+regenerates `docs/specs/index.yaml`, and merges the spec.
 
 **3. Say go.**
 
-> Build SPEC-001.
+> Build SPEC-reports-001.
 
-A Draft spec sitting in the repository is not a signal to start — Claude waits to be told. Now it
-reads the spec in full, checks `main` is green, branches, marks the spec `In Progress`, generates an
+A Ready spec sitting in the repository is not a signal to start — Claude waits to be told. Now it
+reads the spec in full, checks `main` is green, marks the spec `In Progress` on `main` by a small
+status merge, branches, generates an
 implementation plan from the spec's phases, and sends that plan to a fresh-context reviewer before
 writing any code. It does the same for how the work will be split into pull requests.
 
@@ -370,16 +400,17 @@ are fixed or rejected out loud. Only then does it push and open the PR.
 Any acceptance criterion that can only settle once CI is green is listed under **Owed** in the pull
 request rather than ticked early.
 
-**6. It lands the PR.** Claude watches CI on the pull request, merges when green, and confirms `main`
-went green afterwards. A red `main` becomes the next thing it fixes, ahead of any new work.
+The diff the reviewers read already holds the record of what shipped: a short delivery note in
+`docs/spec-delivery/`, and a one-line row in `docs/component-inventory.md` for anything reusable.
 
-**7. It records what shipped.**
+**6. It runs the spec for real.** Claude marks the spec `Unproven`, rebases onto `main`, and runs the
+spec the way it is really run — its command, or for a tooling spec its gates — then records the run
+in the spec's `## Evidence` section. The code never merges before that run passes.
 
-> Run the completion ritual for SPEC-001.
-
-The spec's `spec_status` becomes `Completed`, the index is regenerated, a short delivery note appears in
-`docs/spec-delivery/`, and anything reusable gets a one-line row in `docs/component-inventory.md` so
-the next spec reuses it instead of rebuilding it.
+**7. It lands the PR.** Claude watches CI on the pull request. Working alone, it merges when green,
+with the spec now `Completed`, and confirms `main` went green afterwards; with several sessions
+running, it sends the link to the orchestrator, which merges. A red `main` becomes the next thing to
+fix, ahead of any new work.
 
 ## Running several agents at once
 
@@ -421,16 +452,23 @@ edit, that its own tests and reviews come before the queue rather than instead o
 conflict is never resolved by deleting a peer's work. A session that isn't told does the sensible
 thing for a session working alone, which is precisely what breaks a parallel run.
 
+**Who merges.** Whenever more than one session runs, one of them is the **orchestrator**, and only
+it merges to `main` and archives sessions. Every other session pushes its branch, opens a pull
+request and sends the orchestrator the link — even when you tell it "merge and archive", which in
+that session means "request it". The orchestrator merges on green, runs the gates on `main`, archives
+the session and checks its worktree is gone. To run a project this way from the start, open a
+session and say "run as orchestrator": it renames itself `[Orchestrator] <project>`, scaffolds an
+empty folder or reads a scaffolded one, installs the queue, and asks you for the project's systems.
+
 **Running an arc through.** Ask for a whole arc ("Build the stability arc") and the session you
 asked becomes the orchestrator rather than the builder: it starts one build session per spec, and at
 the outset and each time a spec lands it starts every spec that is now ready, without coming back to
 you. Specs that don't need each other's results and touch different source files build in parallel,
 each in its own session; the rest go one at a time in the arc's order. The PR queue goes in before
-the first session starts. Landed means checked, not reported: every pull request merged, `main`
+the first session starts. Landed means checked, not reported: every pull request merged by the orchestrator, `main`
 green on the merge commit, and the spec marked `Completed` on `origin/main`. The chain stops and
 asks you when a session ends blocked or without its spec landed, a session is waiting on your
-answer (its question is relayed word for word), `main` goes red, or the next spec isn't a Draft
-ready to build. Finished sessions are archived as their landing is verified, and when
+answer (its question is relayed word for word), `main` goes red, or the next spec isn't Ready. Finished sessions are archived as their landing is verified, and when
 the last spec lands you get a report with the lessons the arc's sessions gathered.
 
 **What you'll see.** Each agent builds normally, and at the end — after its own tests and its two
@@ -451,12 +489,14 @@ Claude Code you can also invoke it directly with `/spec-driven`.
 | You want to… | Say something like… | What Claude does |
 |---|---|---|
 | Set up an existing repo | "Set this repo up for spec-driven development." | Copies the scaffold in without clobbering, fills `CLAUDE.md` from your real stack, wires CI. |
-| Write a spec | "Draft SPEC-007 for &lt;feature&gt; from the spec template." | Writes a spec with no open questions, sends it to one fresh-context reviewer, runs spec-lint, regenerates the index. Proposes a split if it runs past eight requirements. |
-| Build a spec | "Build SPEC-007." | Plans from the spec's phases, gets the plan and the PR grouping reviewed, then builds on a branch straight through. |
-| Review work | "Review this branch against SPEC-007 in a fresh context." | Runs **two** reviews in **different frames**, each in its own session or subagent, against the acceptance criteria and the relevant rulebooks — before the push, so the branch reaches GitHub already reviewed. |
-| Finish a spec | "Run the completion ritual for SPEC-007." | Sets the status, regenerates the index, writes the delivery note, updates the component inventory. |
+| Write a spec | "Draft SPEC-api-007 for &lt;feature&gt; from the spec template." | Writes a spec with no open questions on its own branch, sends it to one fresh-context reviewer and then a voice pass, and brings it to you to call Ready. Proposes a split if it runs past eight requirements; you decide. |
+| Measure before a spec | "Run an evidence session on &lt;question&gt;." | Answers one question from the data, a source or the repo, in one doc under `docs/evidence/`, every fact labelled Measured, Read, Reasoned, Estimate or From memory. |
+| Build a spec | "Build SPEC-api-007." | Marks it In Progress on `main`, plans from the spec's phases, gets the plan and the PR grouping reviewed, builds on a branch straight through, then runs it for real before it merges. |
+| Run a project | "Run as orchestrator." | Renames itself `[Orchestrator] <project>`, scaffolds or reads the project, installs the PR queue, starts one session per spec, and alone merges their PRs. |
+| Review work | "Review this branch against SPEC-api-007 in a fresh context." | Runs **two** reviews in **different frames**, each in its own session or subagent, against the acceptance criteria and the relevant rulebooks — before the push, so the branch reaches GitHub already reviewed. |
+| Finish a spec | "Run the completion ritual for SPEC-api-007." | Writes the delivery note and inventory row inside the reviewed diff; sets Completed once the real run has passed. |
 | Build a whole arc | "Build the stability arc." | Orchestrates: starts a build session for each spec as it becomes ready, without asking, independent specs in parallel and the rest in order. Stops and asks if a session ends blocked, `main` goes red, or the next spec isn't ready to build. |
-| Run several at once | "Set up the PR queue and brief three agents for SPEC-007, SPEC-008 and SPEC-009." | Installs the queue, writes a briefing per session from the template, and tells each one to take its turn on the remote rather than push when ready. |
+| Run several at once | "Set up the PR queue and brief three agents for SPEC-api-007, SPEC-api-008 and SPEC-api-009." | Installs the queue, writes a briefing per session from the template, and tells each one to take its turn on the remote rather than push when ready. |
 
 The scripts, which Claude runs for you or you can run yourself:
 
@@ -496,7 +536,8 @@ it, so that a check which has stopped firing is noticed, and CI runs it before t
 | `docs/process/session-rhythm.md` | The **operating loop** from session start to landing the PR. Imported by `CLAUDE.md`. | Claude (every session) |
 | `docs/process/reviewer-contract.md` | The **review gate** in full — counts, frames, rotating the frame, briefing the reviewer, the exit rule, and the evidence. | Claude (before any review) |
 | `docs/process/agent-roles.md` | **Which agent does which job** — the table, and the fences that keep every agent on the model that started the task. | Claude (before delegating) |
-| `docs/process/spec-lifecycle.md`, `authoring-a-spec.md`, `completion-ritual.md`, `several-agents.md` | The remaining parts: statuses and arcs; what makes a spec buildable; the seven completion steps plus the doc-hygiene rules; the PR queue for parallel sessions, and running an arc through one session per spec. | Claude (when the router says) |
+| `docs/process/spec-lifecycle.md`, `authoring-a-spec.md`, `completion-ritual.md`, `several-agents.md` | The remaining parts: the seven statuses, the status merge, the real run and the Evidence section, and arcs; what makes a spec buildable, the voice pass, and evidence sessions; the seven completion steps plus the doc-hygiene rules; the PR queue for parallel sessions, the orchestrator who alone merges, and running an arc through one session per spec. | Claude (when the router says) |
+| `docs/process/ownership.md` | **The SDD Operator** and the decisions only it makes, the table of which spec owns each rule and tool, which document wins when two disagree, where a ruling goes, and how several projects keep one source of method. | You + Claude (before asking you anything) |
 | `docs/process/knowledge-layout.md` | The **frontmatter** specs, decisions and rulebooks carry (the subset the reader accepts), the generated indexes, the decision register's rules, rulebook sources and staleness, and how a repo that predates them **migrates**. | Claude (when the router says) |
 | `docs/process/operational-traps.md`, `ground-rules.md` | The two **per-project** parts — seeded as traps bite and constraints appear. | You + Claude |
 | `docs/architecture.md` | Sectioned **design reference**, an append-only decision record, and Known Constraints. Pull the one section you need, never the whole file. | Claude (on demand) |
@@ -510,7 +551,10 @@ it, so that a check which has stopped firing is noticed, and CI runs it before t
 | `docs/best-practices/python/python.md` | Python 3.12 / PEP 8 rulebook. | Claude (on demand) |
 | `docs/best-practices/lambdas/lambdas.md` | AWS Lambda rulebook (Python; event-driven, Step Functions, IAM). Layer `python.md` over it for language style. | Claude (on demand) |
 | `docs/specs/index.yaml` | The **spec index**, generated by `gen-index.sh` from each spec's frontmatter: id, title, description, status, dependencies, and every arc in build order. Never edited by hand; docs-lint fails it when stale. | You + Claude |
-| `docs/specs/SPEC-XXX-*.md` | An individual **spec** — the unit of work. | You + Claude |
+| `docs/specs/SPEC-<system>-NNN-*.md` | An individual **spec** — the unit of work. A Planned spec is a stub holding only its frontmatter. | You + Claude |
+| `docs/specs/SPEC-tooling-000` to `-005` | The **tooling specs that own the method**: what a spec is (000), the stats page (001, 002), evidence sessions (003), and Planned stubs for docs-lint (004) and how agents work side by side (005). They ship with the scaffold so every rule in `docs/process/` has an owner from day one. Keep them. | You + Claude |
+| `docs/evidence/INDEX.md`, `docs/evidence/*.md` | **Evidence docs**: one question answered from the data, a source or the repo before a spec rests on it, every fact labelled. One index row per doc. | You + Claude |
+| `docs/templates/evidence-template.md` | The blank an evidence doc is written from. | Claude |
 | `docs/spec-delivery/SPEC-XXX-*.md` | A short **"what shipped"** note written at completion. Read only when a later spec depends on that one. | Claude (on demand) |
 | `docs/templates/spec-template.md` | The blank a new spec is written from. | You + Claude |
 | `docs/templates/spec-completion-template.md` | The blank a delivery note is written from. | You + Claude |
@@ -530,11 +574,14 @@ it, so that a check which has stopped firing is noticed, and CI runs it before t
 | `scripts/pr-queue/install-test.sh` | **POSIX** fixture corpus for the installer — its refusals, its enforcement summary, and what it does to a hook that is already there — built in throwaway repos under `$TMPDIR`. Run it whenever you change `install.sh`. | Claude |
 | `scripts/pr-queue/PROTOCOL.md` | The protocol the agents read: the four commands, what the lock covers, the configuration seams, and the stale-entry rules. | Claude (multi-agent runs) |
 | `scripts/sync-from-skill.sh` | Maintenance for **this template repo only** — regenerates the root scaffold from the skill's canonical copy. Delete it in a derived project. | Maintainers of this template |
-| `scripts/check-mirror.sh` | Maintenance for **this template repo only** — fails if the root scaffold has drifted from the canonical copy, in either direction. Two lists in the script name what is root-only by design and so exempt: exact files, and whole directories (`template-specs/` is the one entry). Each entry is checked too — it must be written exactly as git lists the path (an entry such as `./README.md` or `template-specs/` is refused by name rather than silently matching nothing), a listed file must exist and be a file rather than a directory, a listed directory must hold a tracked file, and the payload must ship nothing under it. Delete it in a derived project, where customizing `CLAUDE.md` makes it fail by design. | CI + maintainers |
+| `scripts/check-mirror.sh` | Maintenance for **this template repo only** — fails if the root scaffold has drifted from the canonical copy, in either direction. Two lists in the script name what is root-only by design and so exempt: exact files, and whole directories (`.claude-plugin/` and `examples/`). Each entry is checked too — it must be written exactly as git lists the path (an entry such as `./README.md` or `.claude-plugin/` is refused by name rather than silently matching nothing), a listed file must exist and be a file rather than a directory, a listed directory must hold a tracked file, and the payload must ship nothing under it. Delete it in a derived project, where customizing `CLAUDE.md` makes it fail by design. | CI + maintainers |
 | `scripts/check-mirror-test.sh` | Maintenance for **this template repo only** — the **POSIX** fixture corpus for the mirror check. A check that is only ever run on a healthy repository can stop working without anyone noticing, so this builds a small throwaway git repository for each problem the check can report and each reason it can give for refusing to run, and asserts the exact message each one produces. It also covers cases the check must leave alone, such as an untracked file or the skill's own `SKILL.md`. It then runs a **mutation sweep**: it works through a list of the script's checks, breaks each one in a copy of the script, and requires every case named for that check to fail. The sweep knows only the checks on its list, so it shows that those are tested and says nothing about a check added without a line there. Run it whenever you change `check-mirror.sh`. Delete it in a derived project. | CI + maintainers |
 | `scripts/signal-test.sh` | Maintenance for **this template repo only** — every script under `scripts/` with a `trap` must end its signal handling with one column-0 `trap 'exit N' HUP INT PIPE TERM`, trap no signal after it or off column 0, and exit with that N on each of the four. A script with no trap is not checked. A handler that only cleans up lets the shell resume after it; an untrapped signal kills dash without its EXIT trap. `--self-test` runs it against fixtures, one per way of breaking the rule. Delete it in a derived project. | CI + maintainers |
+| `scripts/stats/build_stats.py` | The **stats page**: one command that reads the repo (specs and their statuses, Blocked worked out, each In Progress and Unproven spec's branch and run, a timeline, repo numbers and a commit heatmap) and writes a static page. Reads only. Python 3 standard library — the scaffold's one non-`sh` tool. | You + CI |
+| `tests/stats/` | The stats page's `unittest` suite, built on throwaway repos. | CI + you |
+| `.github/workflows/stats-pages.yml` | Builds the stats page and publishes it to GitHub Pages on pushes to `main` — only once the repository variable `STATS_PAGES` is `on`, so a repo without Pages stays green. | CI |
 | `.github/workflows/spec-lint.yml` | Runs the spec-lint corpus and then spec-lint, on pull requests and pushes to `main` that touch `docs/specs/`, the spec template, the lint script, the frontmatter reader, its corpus, or the workflow itself. | CI |
-| `.github/workflows/check-mirror.yml` | Runs the mirror check's corpus, then the mirror check, the signal test and spec-lint over `template-specs/` on every pull request and push to `main`, in **this template repo only**. The corpus runs first because a passing mirror check shows only that this repository passes, while the corpus shows that each check can still fail. The template's own specs are linted here because `spec-lint.yml` is part of the scaffold and is filtered to `docs/specs/`. Deliberately not path-filtered — the failure it exists to catch is a change in a path nobody thought to list. Delete it in a derived project. | CI |
+| `.github/workflows/check-mirror.yml` | Runs the mirror check's corpus, then the mirror check and the signal test on every pull request and push to `main`, in **this template repo only**. The corpus runs first because a passing mirror check shows only that this repository passes, while the corpus shows that each check can still fail. The template's own specs are linted here because `spec-lint.yml` is part of the scaffold and is filtered to `docs/specs/`. Deliberately not path-filtered — the failure it exists to catch is a change in a path nobody thought to list. Delete it in a derived project. | CI |
 | `.github/workflows/ci.yml.example` | **Inert** template for your language's formatter, linter, type-checker and tests (Node and Python jobs included). The `.example` extension means GitHub never runs it; you turn it into a real `ci.yml` at setup. | CI (once you fill it in) |
 | `.github/pull_request_template.md` | PR checklist restating the rules: maps to the plan, no new open questions, **both framed pre-push reviews done**, gates green, owed criteria named, watch to green. | You + Claude |
 | `.claude/rules/*.md` | **Path-scoped pointers**, one per governed tree, of two kinds: the process kind (specs, delivery docs, the register, the process, the PR queue, the agents, the rulebooks, the architecture doc), which says which process part to read first, and `decisions-<area>.md`, one per decision area that declares what it governs, which says to read that area's fences in the generated index first. Each fires when Claude reads or edits a matching file — with a file tool, or a one-file shell read with no pipe or redirect (`docs/process/INDEX.md` says which). A backstop for a session that forgot, not the mechanism. | Claude Code (on read or edit) |
@@ -544,7 +591,7 @@ it, so that a check which has stopped firing is noticed, and CI runs it before t
 | `.claude/skills/spec-driven/README.md` | Human-facing note on what the skill folder contains and how to install it. | You |
 | `.claude/skills/spec-driven/template/` | The **canonical copy** of the whole scaffold (see below). | The skill |
 | `.gitignore` | OS and editor cruft, plus common Node and Python build artifacts. | Git |
-| `template-specs/` | The specs for changes to **this template itself**, kept apart from `docs/specs/` because that directory is part of the scaffold and a spec there would ship into every project created from the template. Root-only: the skill's payload has no copy, and the mirror check exempts the directory. Its `README.md` says how the specs are linted and where their delivery documents go. **This template repo only** — delete it in a derived project. | Maintainers of this template |
+| `examples/`, `scripts/build-showcase.sh`, `scripts/publish-showcase.sh` | **The showcase**, for **this template repo only**: example specs in two made-up systems at every status `main` can hold, and the two scripts that build this repository's [stats page](https://alexbgurvi.ch/spec-driven-development-template/) with them added in a scratch clone, so they never ship in the scaffold. `publish-showcase.sh <remote>` builds it locally and pushes it to that remote's `gh-pages` branch, which Pages serves; no Actions minutes are used. Delete all three in a derived project. | Maintainers of this template |
 | `.claude-plugin/marketplace.json` | Publishes this repository as a Claude Code **plugin marketplace** with one plugin, `spec-driven`: the skill at `.claude/skills/spec-driven/`, with its `source` set to that directory, so the plugin root holds only `SKILL.md`, `README.md` and the `template/` payload the skill scaffolds from. Rooting it there rather than at the repository root is load-bearing: `.claude/skills/` is not a directory a plugin scans, so a plugin rooted at the repository with no `skills` list loads no skill at all, and `claude plugin validate` still passes. It also keeps the plugin small, because a plugin loads `commands/`, `agents/`, `hooks/hooks.json`, `.mcp.json`, `bin/` and similar directories from its root, so a repository-rooted plugin would ship anything later added at the top of this repo to everyone who installed it. **This template repo only** — delete it in a derived project. | Claude Code (plugin install) |
 
 ## Why the scaffold exists in two places
@@ -568,12 +615,12 @@ situation, editing the root copy and copying it back into the skill is fine. Wha
 two end up identical and both are committed.)
 
 **Never hand-edit the root `docs/`, `CLAUDE.md`, or `.github/` in this repository** — they are
-generated. The next sync silently discards your change and then reports success. Eight files and one
-directory at the root are *not* mirrored, because they can't be: `README.md`, `.gitignore`,
-`.claude-plugin/marketplace.json`, the four maintenance scripts (`sync-from-skill.sh`,
-`check-mirror.sh`, `check-mirror-test.sh` and `signal-test.sh`),
-`.github/workflows/check-mirror.yml`, and the `template-specs/` directory, which holds the specs for
-changes to this template itself. Those you edit directly.
+generated. The next sync silently discards your change and then reports success. Nine files and two
+directories at the root are *not* mirrored, because they can't be: `README.md`, `.gitignore`, the six
+maintenance scripts (`sync-from-skill.sh`, `check-mirror.sh`, `check-mirror-test.sh`,
+`signal-test.sh`, `build-showcase.sh` and `publish-showcase.sh`), the workflow `check-mirror.yml`,
+the `.claude-plugin/` directory, which publishes the skill, and `examples/`, the example specs on this
+repository's own stats page. Those you edit directly.
 
 **CI checks the mirror**, in both directions, because the two failures are different:
 
@@ -606,9 +653,13 @@ which is which tells you what breaks silently if you skip a step.
 | Specs are fully specified before build — no Open Questions | `spec-lint.sh` (CI) + `docs/process/` |
 | Specs are structurally complete (required sections present) | `spec-lint.sh` (CI), its checks proven by `spec-lint-test.sh` first |
 | A spec's id, status and dependencies live once, in its frontmatter, and are consistent across specs | `spec-lint.sh` (CI) |
+| A spec id names a system from the closed list; Draft and Blocked never reach `main`; `branch` is present exactly while In Progress or Unproven; the Evidence section has its six lines; every id a spec names is a spec | `spec-lint.sh` (CI), each check proven by `spec-lint-test.sh` |
+| A spec's code merges only after its real run has passed, recorded in its Evidence section | `spec-lint.sh` (a Completed spec's Result must read `passed:`) + PR template + `docs/process/` |
+| Only the orchestrator merges when more than one session runs | `docs/process/` + `CLAUDE.md` + the briefing + `PROTOCOL.md` — prose only; nothing refuses a session's merge |
+| The SDD Operator alone makes its decisions; everything else the agent decides | `docs/process/ownership.md` + `CLAUDE.md` |
 | The indexes are what the frontmatter generates — never hand-edited, never stale | `docs-lint.sh` (local pre-push) |
 | A rulebook cites the sources its version-specific rules rest on, and is re-read before its `stale_after` | `docs-lint.sh` (local pre-push) — the one check that reads the date |
-| A spec stays one buildable slice — split past eight requirements | `spec-lint.sh` warns (CI), its ceiling and its fence/comment skips proven by `spec-lint-test.sh`; the reviewer decides |
+| A spec stays one buildable slice — split past eight requirements | `spec-lint.sh` warns (CI), its ceiling and its fence/comment skips proven by `spec-lint-test.sh`; the SDD Operator decides |
 | Every spec, plan and diff passes a fresh-context review before it moves on | `docs/process/` + `CLAUDE.md` + `SKILL.md` |
 | The counts: one review on the spec, one on the plan, one on the PR grouping, **two** on the diff | `docs/process/` + `CLAUDE.md` + `SKILL.md` |
 | Both diff reviews happened before the push, and owed criteria are named | PR template |
@@ -616,7 +667,7 @@ which is which tells you what breaks silently if you skip a step.
 | Builds run off a reviewed plan, straight through — no per-phase checkpoints | `docs/process/` + `SKILL.md` |
 | Emergent issues triaged by kind: reversible → decide, product-changing → escalate | `docs/process/` + `CLAUDE.md` |
 | Formatter, linter, type-checker and tests green **before** a push | `docs/process/` + `CLAUDE.md` + PR template |
-| Every PR watched and merged on green; `main` watched; red `main` fixed first | `docs/process/` + `CLAUDE.md` + PR template |
+| Every PR watched and merged on green; `main` watched after a code merge; red `main` fixed first | `docs/process/` + `CLAUDE.md` + PR template |
 | Domain code follows the right rulebook, loading only what's needed | `best-practices/INDEX.md` + `docs/process/` |
 | The always-loaded tier stays lean — budget, an area table instead of a digest, one file per decision with an entry behind every fence | `docs-lint.sh` (local pre-push, **not CI**) + `docs/process/completion-ritual.md` |
 | The always-loaded set is exactly what the router's table names — `CLAUDE.md`'s imports match it row for row, the set is within its byte budget, and no imported file imports anything itself | `docs-lint.sh` (local pre-push) |
@@ -631,7 +682,6 @@ which is which tells you what breaks silently if you skip a step.
 | The root scaffold matches the skill's canonical copy | `check-mirror.sh` (CI **and** local pre-push — the other gates cannot see the mirror) |
 | The mirror check's own checks still fire | `check-mirror-test.sh` (CI, before the mirror check, **this template repo only**) — a fixture per finding, per refusal message and per exemption, each asserting its own message, plus a sweep that breaks each check on its list in turn and requires the cases named for it to fail. A check with no line in the sweep is not covered by it |
 | Every script with a `trap` exits on a signal rather than resuming | `signal-test.sh` (CI, in the check-mirror workflow, **this template repo only**) |
-| The template's own specs, in `template-specs/`, pass spec-lint | `spec-lint.sh template-specs` (CI, in the check-mirror workflow, **this template repo only**) |
 | Your language's own quality gates | the `ci.yml` you create from `ci.yml.example` |
 
 The rows enforced only by documents are the ones worth reading `docs/process/` for. They hold because the router and the session rhythm load with `CLAUDE.md` every session and the
@@ -707,10 +757,7 @@ repair depends on it. `MISSING`, `DIFFERS` or `MODE` after a *payload* edit mean
 *root* edit means you hand-edited a generated file, and syncing would discard your work and then
 report green: move the change into `.claude/skills/spec-driven/template/` first, then sync.
 (`MISSING` has only the one cause — a payload file absent from the root — so sync is always its
-repair.) One root edit is repaired the other way: bookkeeping for one of the template's own specs —
-an inventory row, a line in `CLAUDE.md`, or a new decision file, which reports as `ORPHAN` — is
-reverted, not moved, because moving it ships this template's records to every derived project
-(`template-specs/README.md`).
+repair.)
 `ORPHAN` means a root file has no counterpart in the payload, usually left behind by a deletion —
 remove it by hand, restore it to the payload if the deletion was a mistake, or, if it's genuinely
 root-only, add it to `ROOT_ONLY` in the script or keep it under a directory listed in
@@ -748,8 +795,8 @@ delete it. That check exists to keep the template's own two copies of the scaffo
 project has one scaffold, and customizing `CLAUDE.md` or `docs/` makes the root differ from the copy
 bundled in the skill. Remove `scripts/check-mirror.sh`, `scripts/check-mirror-test.sh`,
 `scripts/sync-from-skill.sh`, `.github/workflows/check-mirror.yml` and `scripts/signal-test.sh`,
-along with `.claude-plugin/`, which publishes this template's skill, and `template-specs/`, which
-holds the template's own specs and is linted only by that workflow. `scripts/signal-test.sh` would
+along with `.claude-plugin/`, which publishes this template's skill, and the showcase
+(`examples/`, `scripts/build-showcase.sh`, `scripts/publish-showcase.sh`). `scripts/signal-test.sh` would
 not fail in your project; it goes because that workflow is the only thing that runs it. This is the
 same list as step 5 of the Quick start, which gives the reason for each item. Keep the rest of `.claude/skills/spec-driven/` unless you use the plugin.
 

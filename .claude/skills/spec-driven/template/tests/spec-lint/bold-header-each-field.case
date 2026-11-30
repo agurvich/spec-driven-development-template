@@ -1,19 +1,20 @@
 @@@ expect exit=1
-@@@ match FAIL  docs/specs/SPEC-001-x.md: line 10 is a bold header line (**ID:** SPEC-001)
+@@@ match [F11]
+@@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: line 10 is a bold header line (**ID:** SPEC-tooling-001)
 @@@ match line 11 is a bold header line (**Last Updated:** 2026-01-01)
 @@@ match line 12 is a bold header line (**Depends On:** None)
-@@@ absent ok    docs/specs/SPEC-001-x.md
-@@@ file docs/specs/SPEC-001-x.md
+@@@ absent ok    docs/specs/SPEC-tooling-001-x.md
+@@@ file docs/specs/SPEC-tooling-001-x.md
 ---
 type: Spec
-id: SPEC-001
+id: SPEC-tooling-001
 title: X
 description: A spec.
-spec_status: Draft
+spec_status: Ready
 depends_on: []
 ---
 
-**ID:** SPEC-001
+**ID:** SPEC-tooling-001
 **Last Updated:** 2026-01-01
 **Depends On:** None
 

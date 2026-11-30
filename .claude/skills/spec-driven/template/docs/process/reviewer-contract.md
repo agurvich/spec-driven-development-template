@@ -1,5 +1,7 @@
 # The reviewer contract
 
+*Owner: SPEC-tooling-000.*
+
 **The reviewer contract — three artifacts, one gate**
 
 Nothing reaches the next stage on its author's own judgement. A **spec**, an **implementation plan**
@@ -37,7 +39,7 @@ a new artifact and goes back through the gate as one, which is why a phase that 
 sends the new plan through again.
 
 - **The gate is blocking, and what it asks for is an answer, not a filing.** A spec is not
-  Draft-ready, a plan does not start code, and a branch does not reach the remote, until every
+  Ready, a plan does not start code, and a branch does not reach the remote, until every
   finding has been either **fixed** or **flagged** — said out loud, so the call is visible and can be
   argued with. A finding silently dropped is a finding that was not reviewed; a finding rejected in
   one sentence is a finding that was. **Write a rejection down only when it carries a lesson worth
@@ -50,7 +52,7 @@ sends the new plan through again.
   the fewest the dependencies allow, and whether any boundary leaves `main` in a half-built state.
   Handing over the authoring rationale tells the reviewer what to conclude.
 - **Freeze the sources before the brief.** Gather every answer the artifact depends on, fold it into
-  the artifact, and only then brief the reviewer. A source that changes mid-review — the human still
+  the artifact, and only then brief the reviewer. A source that changes mid-review — the SDD Operator still
   answering questions while the spec reviews run — turns findings into "the draft is older than the
   newest answer", which costs a round and hides which findings are real defects. If a source must
   change anyway, tell the reviewer, and treat the findings that rest on the new answer as revisions
@@ -60,8 +62,14 @@ sends the new plan through again.
 - **What each review is for.** A **spec** review asks: is every FR testable and binary; **can every
   pair of FRs hold at once**; does any acceptance criterion pass vacuously; is anything in Out of Scope
   actually required by an FR; does it contradict a settled decision or silently supersede one without
-  saying so; are there Open Questions wearing declarative clothes; does every answer from the human
-  that it relies on resolve to a file in the repo (`authoring-a-spec.md`). The pairwise question is there
+  saying so; are there Open Questions wearing declarative clothes; does every answer from the SDD Operator
+  that it relies on resolve to a file in the repo (`authoring-a-spec.md`); is every operating cost
+  the spec states, anywhere in it (how long a run takes, how many invocations it needs), one the SDD
+  Operator would accept if it read it cold — a stated cost is a design choice even when it is
+  labelled measured, and it is the reviewer's to question; do an acceptance criterion and the last
+  phase run its real run (`spec-lifecycle.md` → *The real run*); does it hold one system, and, if it
+  is the first tier of a mutual pair (`authoring-a-spec.md`), does it name nothing in the other
+  system, even in prose. The pairwise question is there
   because the rest of the list tests one requirement at a time, and two FRs that are each testable,
   binary and in scope can still be mutually exclusive. The frame that reliably catches such a pair is
   the build-it-from-the-spec rotation below; asking the question here is what keeps the reading frames
@@ -194,9 +202,11 @@ Fixing the cited line and moving on is how the same defect survives repeated rev
 three separate reviewers reported the same rule against three *different* call sites, each was fixed,
 and a fourth site shipped broken.
 
-- When a finding is an instance of a **rule**, the fix is a test or lint rule that enumerates
-  **every** site of that rule and asserts each one — for the same reason inventories are derived
-  rather than hand-written: a hand-maintained list rots and a derived one does not.
+- When a review finding in **code** is an instance of a **rule**, the fix is a test or lint rule
+  that enumerates **every** site of that rule and asserts each one — for the same reason
+  inventories are derived rather than hand-written: a hand-maintained list rots and a derived one
+  does not. This is for code under review, not for every miss: a miss in how we work gets no new
+  rule, lint or process unless the SDD Operator asks for one (`ownership.md`).
 - **Scope added mid-review restarts the clock.** Widening a spec in response to a finding is often
   right, but the widening arrives late, gets the least scrutiny, and inherits confidence it has not
   earned.
@@ -256,7 +266,7 @@ yields a different class of finding than any reading-based frame.*
 
 *What to do with the contradiction the rotation above exists to find. Mid-build, `session-rhythm.md`
 triages it here. At the **spec gate** the reviewer flags the pair and the author adjudicates before the
-spec is Draft-ready — there is no implementation yet, so the experiment below has nothing to run.*
+spec is Ready — there is no implementation yet, so the experiment below has nothing to run.*
 
 - **The tie-break is the shipped suite, and it has four outcomes.** Implement each reading and run the
   suites. **Exactly one fails** a shipped test: that reading regresses a guarantee an earlier spec

@@ -6,6 +6,12 @@ the workflow Claude follows to author specs, run plan-gated builds, put spec/pla
 fresh-context review gate, watch PRs/main, and run the completion ritual. The full method and rationale live in the top-level `README.md` and in
 `docs/process/` (one file per part, behind the router `docs/process/INDEX.md`).
 
+This copy carries the method as it has grown in use: the SDD Operator and the decisions only it
+makes, seven spec statuses moved by status merges, a real run recorded in each spec's Evidence
+section before its code merges, an orchestrator that alone merges when several sessions run,
+evidence sessions, a voice pass, the tooling specs that own every rule (`template/docs/specs/`), and
+a stats page (`template/scripts/stats/`).
+
 ## Files here
 
 - **`SKILL.md`** — the workflow Claude executes. **Claude Code auto-discovers it** at this path

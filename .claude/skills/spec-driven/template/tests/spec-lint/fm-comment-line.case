@@ -1,15 +1,16 @@
 @@@ expect exit=1
+@@@ match [F1]
 @@@ absent title line
-@@@ match FAIL  docs/specs/SPEC-001-x.md:8: frontmatter: a comment — the frontmatter carries none
+@@@ match FAIL  docs/specs/SPEC-tooling-001-x.md:8: frontmatter: a comment — the frontmatter carries none
 @@@ match No other frontmatter check ran on this file
-@@@ absent ok    docs/specs/SPEC-001-x.md
-@@@ file docs/specs/SPEC-001-x.md
+@@@ absent ok    docs/specs/SPEC-tooling-001-x.md
+@@@ file docs/specs/SPEC-tooling-001-x.md
 ---
 type: Spec
-id: SPEC-001
+id: SPEC-tooling-001
 title: X
 description: A spec.
-spec_status: Draft
+spec_status: Ready
 depends_on: []
 # a note
 ---
