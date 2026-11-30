@@ -1,4 +1,5 @@
 @@@ expect exit=1
+@@@ match [F14]
 @@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: frontmatter `branch` is a list; it takes one value
 @@@ file docs/specs/SPEC-tooling-001-x.md
 ---

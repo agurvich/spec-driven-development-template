@@ -1,4 +1,5 @@
 @@@ expect exit=1
+@@@ match [F6]
 @@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: depends_on names SPEC-tooling-001, which is this spec.
 @@@ absent ok    docs/specs/SPEC-tooling-001-x.md
 @@@ file docs/specs/SPEC-tooling-001-x.md

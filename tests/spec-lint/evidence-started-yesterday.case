@@ -1,4 +1,5 @@
 @@@ expect exit=1
+@@@ match [F25]
 @@@ match Started reads "yesterday"
 @@@ file docs/specs/SPEC-tooling-001-x.md
 ---

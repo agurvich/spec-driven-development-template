@@ -1,4 +1,5 @@
 @@@ expect exit=1
+@@@ match [F5]
 @@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: spec_status is Draft, which never reaches main: a Draft lives only on the spec branch that writes it, and setting Ready is the SDD Operator's call
 @@@ absent is not one of Planned
 @@@ file docs/specs/SPEC-tooling-001-x.md

@@ -1,4 +1,5 @@
 @@@ expect exit=1
+@@@ match [F13]
 @@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: depends_on lists SPEC-tooling-002 twice.
 @@@ absent ok    docs/specs/SPEC-tooling-001-x.md
 @@@ file docs/specs/SPEC-tooling-001-x.md

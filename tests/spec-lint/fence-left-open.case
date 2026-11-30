@@ -1,4 +1,5 @@
 @@@ expect exit=1
+@@@ match [F17]
 @@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: line 38: the code fence opened here never closes, so what follows it goes unchecked.
 @@@ file docs/specs/SPEC-tooling-001-x.md
 ---

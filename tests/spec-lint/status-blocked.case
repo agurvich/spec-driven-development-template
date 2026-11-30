@@ -1,4 +1,5 @@
 @@@ expect exit=1
+@@@ match [F5]
 @@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: spec_status is Blocked, which is worked out from depends_on and never written.
 @@@ absent is not one of Planned
 @@@ file docs/specs/SPEC-tooling-001-x.md

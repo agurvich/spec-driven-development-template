@@ -1,4 +1,5 @@
 @@@ expect exit=1
+@@@ match [F2]
 @@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: frontmatter has no `type`, or it is empty.
 @@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: frontmatter has no `id`, or it is empty.
 @@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: frontmatter has no `title`, or it is empty.

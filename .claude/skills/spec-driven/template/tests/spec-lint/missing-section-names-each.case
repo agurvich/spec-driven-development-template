@@ -1,4 +1,5 @@
 @@@ expect exit=1
+@@@ match [F29]
 @@@ match missing required section '## Scope'
 @@@ match missing required section '## Implementation Phases'
 @@@ file docs/specs/SPEC-tooling-001-x.md

@@ -1,4 +1,5 @@
 @@@ expect exit=1
+@@@ match [F14]
 @@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: spec_status is Unproven but there is no `branch` naming its build branch.
 @@@ file docs/specs/SPEC-tooling-001-x.md
 ---

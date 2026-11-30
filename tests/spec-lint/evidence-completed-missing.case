@@ -1,4 +1,5 @@
 @@@ expect exit=1
+@@@ match [F28]
 @@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: the spec is Completed but has no ## Evidence section.
 @@@ file docs/specs/SPEC-tooling-001-x.md
 ---

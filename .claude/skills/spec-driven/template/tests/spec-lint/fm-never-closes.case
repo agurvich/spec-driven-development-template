@@ -1,4 +1,6 @@
 @@@ expect exit=1
+@@@ match [F1]
+@@@ match [F29]
 @@@ match FAIL  docs/specs/SPEC-tooling-001-x.md:1: frontmatter: the frontmatter opened on line 1 never closes
 @@@ match No other frontmatter check ran on this file
 @@@ absent ok    docs/specs/SPEC-tooling-001-x.md

@@ -1,4 +1,5 @@
 @@@ expect exit=1
+@@@ match [F10]
 @@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: its id SPEC-tooling-001 is carried by docs/specs/SPEC-tooling-001-y.md too. Two files cannot carry one id
 @@@ match FAIL  docs/specs/SPEC-tooling-001-y.md: its id SPEC-tooling-001 is carried by docs/specs/SPEC-tooling-001-x.md too.
 @@@ absent ok    docs/specs/SPEC-tooling-001-x.md

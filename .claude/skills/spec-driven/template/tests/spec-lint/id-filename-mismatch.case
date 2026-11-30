@@ -1,4 +1,5 @@
 @@@ expect exit=1
+@@@ match [F4]
 @@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: id "SPEC-tooling-002" is not the filename prefix SPEC-tooling-001.
 @@@ absent ok    docs/specs/SPEC-tooling-001-x.md
 @@@ file docs/specs/SPEC-tooling-001-x.md

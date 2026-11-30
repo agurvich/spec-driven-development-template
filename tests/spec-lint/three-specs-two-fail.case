@@ -1,4 +1,6 @@
 @@@ expect exit=1
+@@@ match [F29]
+@@@ match [F30]
 @@@ match ok    docs/specs/SPEC-tooling-001-x.md
 @@@ match FAIL  docs/specs/SPEC-tooling-002-y.md: missing required section '## Scope'
 @@@ match FAIL  docs/specs/SPEC-tooling-003-z.md: contains banned header(s)

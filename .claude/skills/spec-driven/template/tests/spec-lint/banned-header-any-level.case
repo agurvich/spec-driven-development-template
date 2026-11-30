@@ -1,4 +1,5 @@
 @@@ expect exit=1
+@@@ match [F30]
 @@@ match contains banned header(s)
 @@@ match line 26:#### Checkpoint: pause here
 @@@ file docs/specs/SPEC-tooling-001-x.md

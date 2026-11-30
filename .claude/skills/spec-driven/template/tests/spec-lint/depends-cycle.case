@@ -1,4 +1,5 @@
 @@@ expect exit=1
+@@@ match [F13]
 @@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: depends_on leads back to this spec — a dependency cycle
 @@@ match FAIL  docs/specs/SPEC-tooling-002-y.md: depends_on leads back to this spec — a dependency cycle
 @@@ match FAIL  docs/specs/SPEC-tooling-003-z.md: depends_on leads back to this spec — a dependency cycle

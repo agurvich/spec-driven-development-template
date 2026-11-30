@@ -1,4 +1,5 @@
 @@@ expect exit=1
+@@@ match [F15]
 @@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: has a `branch`, which only an In Progress or Unproven spec carries (spec_status is Ready).
 @@@ file docs/specs/SPEC-tooling-001-x.md
 ---

@@ -1,4 +1,5 @@
 @@@ expect exit=1
+@@@ match [F22]
 @@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: line 38: the Evidence section holds 9 line(s); it holds exactly Command, Rebased onto, Code, Started, Finished and Result
 @@@ file docs/specs/SPEC-tooling-001-x.md
 ---

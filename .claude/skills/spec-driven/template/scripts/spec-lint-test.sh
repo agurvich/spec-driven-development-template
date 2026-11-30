@@ -9,7 +9,9 @@
 # corpus asserting the failure REASON, silence cases included, and spec-lint is a gate: it is the
 # one check the template runs in CI.
 #
-# Each case asserts the specific FAIL or WARN TEXT, not just the exit code. A check that fails
+# Each case asserts the specific FAIL or WARN TEXT, not just the exit code, and every failing case
+# matches its check's own `[F<n>]` — the number spec-lint.sh's header gives it — so a failure, its
+# fixture and the check list name one check. A check that fails
 # for the wrong reason is a check that will be "fixed" by changing the wrong thing. Cases named
 # `*-ok.case` assert the linter stays SILENT — no `FAIL  ` line at all — and that is where the
 # exemptions live: the fenced or commented-out FR heading, the case-insensitive section match,
@@ -162,7 +164,7 @@ if [ -z "${SPEC_LINT_TEST_CASES:-}" ] && case template-unfilled in *"$FILTER"*) 
   nfail=$(printf '%s\n' "$got" | grep -c '^FAIL  ' || true)
   case "$rc:$nfail:$got" in
     *"missing required section"*|*"banned header"*) verdict=bad ;;
-    1:2:*'FAIL  docs/specs/SPEC-tooling-000-template.md: id "SPEC-XXX" is not SPEC-<system>-NNN'*'FAIL  docs/specs/SPEC-tooling-000-template.md: spec_status is Draft, which never reaches main'*"WARN  docs/specs/SPEC-tooling-000-template.md: unfilled template placeholder(s)"*) verdict=good ;;
+    1:2:*'FAIL  docs/specs/SPEC-tooling-000-template.md: id "SPEC-XXX" is not SPEC-<system>-NNN'*'[F4]'*'FAIL  docs/specs/SPEC-tooling-000-template.md: spec_status is Draft, which never reaches main'*'[F5]'*"WARN  docs/specs/SPEC-tooling-000-template.md: unfilled template placeholder(s)"*) verdict=good ;;
     *) verdict=bad ;;
   esac
   if [ "$verdict" = good ]; then
@@ -214,7 +216,7 @@ if [ -z "${SPEC_LINT_TEST_CASES:-}" ] && case missing-dir in *"$FILTER"*) true ;
   cp "$ROOT/scripts/frontmatter.awk" "$WORK/scripts/frontmatter.awk"
   got=$(cd "$WORK" && sh scripts/spec-lint.sh docs/nowhere 2>&1) && rc=0 || rc=$?
   case "$rc:$got" in
-    1:*"docs/nowhere is not a directory"*) pass=$((pass + 1)); echo "ok    missing-dir" ;;
+    1:*"docs/nowhere is not a directory"*"[F31]"*) pass=$((pass + 1)); echo "ok    missing-dir" ;;
     *) fail=$((fail + 1)); echo "FAIL  missing-dir: exit $rc; a spec directory that does not exist must fail, not pass as empty"
        printf '%s\n' "$got" | sed 's/^/        /' | head -4 ;;
   esac

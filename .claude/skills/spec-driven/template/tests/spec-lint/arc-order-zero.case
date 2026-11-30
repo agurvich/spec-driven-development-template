@@ -1,4 +1,5 @@
 @@@ expect exit=1
+@@@ match [F7]
 @@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: arc_order "0" is not a positive integer.
 @@@ absent ok    docs/specs/SPEC-tooling-001-x.md
 @@@ file docs/specs/SPEC-tooling-001-x.md

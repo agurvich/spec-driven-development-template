@@ -1,4 +1,5 @@
 @@@ expect exit=1
+@@@ match [F24]
 @@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: line 41: Command, Rebased onto, Code and Started are filled in together; 3 of the 4 read not yet.
 @@@ file docs/specs/SPEC-tooling-001-x.md
 ---

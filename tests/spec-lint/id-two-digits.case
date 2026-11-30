@@ -1,4 +1,5 @@
 @@@ expect exit=1
+@@@ match [F4]
 @@@ match FAIL  docs/specs/SPEC-tooling-01-x.md: the filename has no SPEC-<system>-NNN (system one of: tooling; three digits) prefix
 @@@ match FAIL  docs/specs/SPEC-tooling-01-x.md: id "SPEC-tooling-01" is not SPEC-<system>-NNN (system one of: tooling; three digits).
 @@@ file docs/specs/SPEC-tooling-01-x.md

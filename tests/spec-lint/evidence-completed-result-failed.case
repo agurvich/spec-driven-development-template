@@ -1,4 +1,5 @@
 @@@ expect exit=1
+@@@ match [F27]
 @@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: line 45: the spec is Completed, but its Result does not begin passed:
 @@@ file docs/specs/SPEC-tooling-001-x.md
 ---

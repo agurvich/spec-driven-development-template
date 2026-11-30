@@ -1,4 +1,5 @@
 @@@ expect exit=1
+@@@ match [F19]
 @@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: line 30: the criterion opens with (Build merge); the one merge a criterion may name is (Ready merge).
 @@@ file docs/specs/SPEC-tooling-001-x.md
 ---

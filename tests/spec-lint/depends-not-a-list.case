@@ -1,4 +1,5 @@
 @@@ expect exit=1
+@@@ match [F6]
 @@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: depends_on is not a flow list.
 @@@ absent ok    docs/specs/SPEC-tooling-001-x.md
 @@@ file docs/specs/SPEC-tooling-001-x.md

@@ -1,4 +1,5 @@
 @@@ expect exit=1
+@@@ match [F1]
 @@@ match FAIL  docs/specs/SPEC-tooling-001-x.md:1: frontmatter: no frontmatter — line 1 is not `---`
 @@@ match No other frontmatter check ran on this file
 @@@ absent ok    docs/specs/SPEC-tooling-001-x.md

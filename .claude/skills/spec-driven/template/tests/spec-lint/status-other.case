@@ -1,4 +1,5 @@
 @@@ expect exit=1
+@@@ match [F5]
 @@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: spec_status "Proven" is not one of Planned, Ready, In Progress, Unproven, Completed.
 @@@ file docs/specs/SPEC-tooling-001-x.md
 ---

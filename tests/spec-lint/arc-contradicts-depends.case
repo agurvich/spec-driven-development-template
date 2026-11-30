@@ -1,4 +1,5 @@
 @@@ expect exit=1
+@@@ match [F9]
 @@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: depends_on names SPEC-tooling-002, which comes later in arc "reports" (arc_order 2 after 1).
 @@@ absent ok    docs/specs/SPEC-tooling-001-x.md
 @@@ absent FAIL  docs/specs/SPEC-tooling-002-y.md

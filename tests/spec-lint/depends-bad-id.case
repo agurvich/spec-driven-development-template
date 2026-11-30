@@ -1,4 +1,5 @@
 @@@ expect exit=1
+@@@ match [F6]
 @@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: depends_on names "spec-2", which is not SPEC-<system>-NNN (system one of: tooling; three digits).
 @@@ absent ok    docs/specs/SPEC-tooling-001-x.md
 @@@ file docs/specs/SPEC-tooling-001-x.md
