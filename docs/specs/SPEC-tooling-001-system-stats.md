@@ -191,7 +191,10 @@ command in the workflow, and deploying nothing keeps `main` green until the repo
   the repo's, not a shallow clone's.
 - The workflow's checkout keeps no credentials on disk, and the build job asks for read access to
   the contents only.
-- The page and the JSON file are never committed.
+- The page and the JSON file are never committed to a branch that holds the repo's source.
+- A repo without GitHub Actions publishes the same page by hand: it runs the command, then pushes
+  the output folder alone, with an empty `.nojekyll`, as the only content of a `gh-pages` branch,
+  and points Pages at that branch.
 
 #### Acceptance Criteria:
 

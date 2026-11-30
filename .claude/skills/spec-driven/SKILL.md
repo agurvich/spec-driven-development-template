@@ -226,7 +226,8 @@ plant for, so green from it says nothing about one it was never told of. A chang
 script with a `trap` owes `sh scripts/signal-test.sh` for the same reason — CI runs it in the same
 workflow, with its `--self-test` first. A change to `examples/`, `scripts/build-showcase.sh` or anything the stats
 page reads owes `sh scripts/build-showcase.sh <out-dir>`, which builds this repo's own stats page with
-the example specs added (the showcase workflow publishes it from `main`).
+the example specs added; `sh scripts/publish-showcase.sh <remote>` pushes it to that remote's
+`gh-pages` branch, which Pages serves.
 
 ## 3. Watch PRs and watch main
 

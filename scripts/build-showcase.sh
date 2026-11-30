@@ -2,7 +2,7 @@
 # build-showcase.sh — builds this repository's own stats page, with the example specs in it.
 #
 # Maintenance for THIS template repo only, like the mirror scripts: a derived project deletes it,
-# with examples/ and .github/workflows/showcase-pages.yml. The scaffold's stats page reads
+# with examples/ and scripts/publish-showcase.sh, which pushes the page to gh-pages. The scaffold's stats page reads
 # docs/specs/, which here holds only the tooling specs the scaffold ships. The examples in
 # examples/specs/ show what the page looks like for a project at several stages, and must never
 # ship in the scaffold, so they live outside it, and this script puts them in for the build only:

@@ -90,7 +90,7 @@ scripts/check-mirror-test.sh
 .github/workflows/check-mirror.yml
 scripts/signal-test.sh
 scripts/build-showcase.sh
-.github/workflows/showcase-pages.yml'
+scripts/publish-showcase.sh'
 
 # Root DIRECTORIES that are deliberately not mirrored, one per line, written as
 # the entries above are — with no trailing slash, and the rest of that rule. A
