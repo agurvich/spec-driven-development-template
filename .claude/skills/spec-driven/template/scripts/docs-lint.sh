@@ -22,7 +22,7 @@
 #   missing, unnamed by the table or named otherwise than its title, a decision file's frontmatter
 #   is not a decision's or its History is missing or out of order, a fence has no entry or an entry
 #   no fence, a fence has become the reasoning, an area's rule disagrees with what it governs, a
-#   Completed or Unproven spec has no delivery doc — or a spec's `spec_status` or name cannot be read, so whether it
+#   Completed spec has no delivery doc — or a spec's `spec_status` or name cannot be read, so whether it
 #   owes one cannot be told — a delivery doc has become an essay, a pointer out of an
 #   always-loaded file goes nowhere, the routed process tier has lost its shape (router, imports,
 #   parts, rules, agents — checks 9–13), a stub has reappeared at an old path, a dated measurement
@@ -662,13 +662,14 @@ rm -f "$REG_REC" "$REG_PLAN" "$REG_AREAS" "$REG_AREA_INFO" "$REG_FENCES"
 # a completed one. A spec whose `spec_status` cannot be read (frontmatter refused, key missing,
 # a value outside the vocabulary) FAILS here: a spec this check cannot read would otherwise be
 # skipped SILENTLY, and a silent skip of the delivery-doc check is indistinguishable from a pass.
-# spec-lint.sh names the defect itself; this only refuses to guess. Completed and Unproven owe a
-# delivery doc — the reviewed diff carries it before Unproven is set (completion-ritual.md) — and
-# Planned, Ready and In Progress owe none. Draft owes none and stays readable here: spec-lint
+# spec-lint.sh names the defect itself; this only refuses to guess. Only Completed owes a
+# delivery doc: it reaches `main` with the Completed merge. Unproven owes none — its status merge
+# carries only spec_status, `branch` and the index, and the doc stays on the build branch — and
+# neither do Planned, Ready and In Progress. Draft owes none and stays readable here: spec-lint
 # refuses it, and naming it twice would only be noise. The doc is matched by the spec's own id
 # prefix, whatever its form (SPEC-tooling-001 or an older SPEC-001), and a name with no readable
 # prefix FAILS rather than being skipped.
-#   6a a Completed or Unproven spec with no delivery doc
+#   6a a Completed spec with no delivery doc
 #   6b a spec whose spec_status cannot be read     6c a spec whose name holds no readable id
 if [ -d "$SPEC_DIR" ]; then
   FM_REC="${TMPDIR:-/tmp}/docs-lint-fmrec.$$"
@@ -678,8 +679,8 @@ if [ -d "$SPEC_DIR" ]; then
     fm_read "$f" "$FM_REC"
     st=$(awk -F'\t' '$2 == "F" { v = $3 } $2 == "K" && $3 == "spec_status" { s = $4 } END { if (v == "ok") print s }' "$FM_REC")
     case "$st" in
-      Planned|Ready|"In Progress"|Draft) continue ;;
-      Completed|Unproven) ;;
+      Planned|Ready|"In Progress"|Unproven|Draft) continue ;;
+      Completed) ;;
       *) note "$f: its spec_status cannot be read (if this spec predates frontmatter, see docs/process/knowledge-layout.md, Migrating).
       Whether it owes a delivery doc cannot be checked, and a silent skip here is indistinguishable from a
       pass. spec-lint.sh names the defect."

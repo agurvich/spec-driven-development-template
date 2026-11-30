@@ -55,7 +55,10 @@
 #   F25 Started or Finished is neither `not yet` nor `YYYY-MM-DD HH:MM UTC`
 #   F26 a Completed spec's Evidence still reads `not yet` somewhere
 #   F27 a Completed spec's Result does not begin `passed:`
-#   F28 a Completed or Unproven spec has no Evidence section (every spec records a real run)
+#   F28 a Completed spec has no Evidence section (every spec records its real run). An Unproven
+#       spec on `main` has none yet: its status merge carries only spec_status, `branch` and the
+#       index, and the section arrives with the Completed merge. Where one has a section, F21–F25
+#       hold it.
 # The structure, and the run itself:
 #   F29 a required top-level section is missing (## Overview, ## Scope, ## Functional
 #       Requirements, ## Implementation Phases)
@@ -439,7 +442,7 @@ for f in $specs; do
               out(27, ev_line[6], "the spec is Completed, but its Result does not begin passed:")
           }
         }
-      } else if (status == "Completed" || status == "Unproven") {
+      } else if (status == "Completed") {
         printf "FAIL  %s: the spec is %s but has no ## Evidence section. [F28]\n", file, status
         printf "      Every spec records its real run there (docs/process/spec-lifecycle.md, The real run).\n"
         found = 1

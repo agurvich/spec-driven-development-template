@@ -1,6 +1,6 @@
-@@@ expect exit=1
-@@@ match [F28]
-@@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: the spec is Unproven but has no ## Evidence section.
+@@@ expect exit=0
+@@@ match 0 file(s) failed, 0 warning(s).
+@@@ absent [F28]
 @@@ file docs/specs/SPEC-tooling-001-x.md
 ---
 type: Spec

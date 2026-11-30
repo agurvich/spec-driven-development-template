@@ -1,0 +1,5 @@
+@@@ expect exit=1
+@@@ match FAIL  docs/specs is not a directory, so nothing was linted.
+@@@ match [F31]
+@@@ file docs/specs
+A file where the spec directory should be.

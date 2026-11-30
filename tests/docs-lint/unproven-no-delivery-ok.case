@@ -1,5 +1,5 @@
-@@@ expect exit=1
-@@@ match docs/specs/SPEC-tooling-001-x.md is Unproven with no delivery doc at docs/spec-delivery/SPEC-tooling-001-*.md.
+@@@ expect exit=0
+@@@ absent no delivery doc
 @@@ file CLAUDE.md
 # P
 

@@ -60,7 +60,9 @@ for case_file in "$CASES"/*.case; do
   name=$(basename "$case_file" .case)
   case "$name" in *"$FILTER"*) ;; *) continue ;; esac
 
-  rm -rf "$WORK"; mkdir -p "$WORK/scripts" "$WORK/docs/specs"
+  # No docs/specs is made here: every case declares its files, and a case that declares
+  # `docs/specs` itself as a FILE is how the corpus reaches F31 (a spec path that is not a directory).
+  rm -rf "$WORK"; mkdir -p "$WORK/scripts"
 
   # A small FR ceiling, so the over-the-ceiling case can be four short FRs rather than
   # nine. Applied by rewriting the constant in a COPY — not an env override, because a
@@ -102,6 +104,12 @@ for case_file in "$CASES"/*.case; do
   fi
   if [ "$(grep -c '^@@@' "$case_file")" != "$(grep -cE '^@@@ (file |expect exit=|match |absent |systems )' "$case_file")" ]; then
     fail=$((fail + 1)); echo "FAIL  $name: an '@@@' line is not one of file/expect exit=/match/absent/systems."
+    continue
+  fi
+  # A failing case must name the check it fails by its number. A case expecting exit 1 that matches
+  # no `[F<n>]` passes on ANY failure — the wrong check firing would keep it green.
+  if [ "${want_exit:-0}" = 1 ] && ! grep -q '^@@@ match .*\[F[0-9][0-9]*\]' "$case_file"; then
+    fail=$((fail + 1)); echo "FAIL  $name: expects exit 1 but matches no [F<n>], so any failing check would pass it."
     continue
   fi
   # A case named for CRLF must carry a CR — the guard docs-lint-test.sh carries, for the same
@@ -231,8 +239,8 @@ echo "spec-lint-test: $pass passed, $fail failed."
 # exits 0 and prints a success line. Set two below the measurement, as docs-lint-test.sh's is, so
 # losing even a few cases is a red run rather than a quieter corpus; adding cases needs no edit
 # here, and removing cases on purpose lowers the floor in the same change. Re-derived when the
-# spec lifecycle gained Planned, Unproven, `branch` and the Evidence section: 165 at that commit —
-# 162 case files plus the two template cases and the missing-directory case. Not applied to the
+# spec lifecycle gained Planned, Unproven, `branch` and the Evidence section: 166 at that commit —
+# 163 case files plus the two template cases and the missing-directory case. Not applied to the
 # self-test invocation, which runs a handful of planted cases.
 # A filter typo is the same shape at a smaller scale and gets its own line: a filtered run
 # that matched nothing has proved nothing.
@@ -240,7 +248,7 @@ if [ -n "$FILTER" ] && [ "$pass" -eq 0 ]; then
   echo "spec-lint-test: the filter '$FILTER' matched no case. Nothing ran, so nothing passed."
   exit 1
 fi
-CASES_MIN=163
+CASES_MIN=164
 if [ -z "${SPEC_LINT_TEST_CASES:-}" ] && [ -z "$FILTER" ] && [ "$pass" -lt "$CASES_MIN" ]; then
   echo "spec-lint-test: only $pass cases ran, against a floor of $CASES_MIN. The corpus has"
   echo "shrunk or gone missing — a run over nothing exits 0 and looks exactly like a healthy"
@@ -248,12 +256,12 @@ if [ -z "${SPEC_LINT_TEST_CASES:-}" ] && [ -z "$FILTER" ] && [ "$pass" -lt "$CAS
   exit 1
 fi
 
-# ── self-test: the four fixture guards above have to fire ──────────────────────
+# ── self-test: the five fixture guards above have to fire ──────────────────────
 #
 # A case that trips a guard is by construction a FAILING case, so none can live in
 # tests/spec-lint without leaving the corpus red. They get a corpus of their own, run
 # here against a temp directory and asserting the FAIL TEXT rather than the exit code.
-# Removing any one of the four guards turns its planted case green, which is the claim.
+# Removing any one of the five guards turns its planted case green, which is the claim.
 if [ -z "${SPEC_LINT_TEST_CASES:-}" ] && [ -z "$FILTER" ]; then
   SELF="$WORK.self"
   rm -rf "$SELF"; mkdir -p "$SELF"
@@ -285,6 +293,8 @@ depends_on: []
   done
   # 4. A case named for CRLF whose fixture is LF-only.
   printf '@@@ expect exit=0\n%s\n' "$skeleton" > "$SELF/stripped-crlf-ok.case"
+  # 5. A failing case that names no check: it matches FAIL text but no `[F<n>]`.
+  printf '@@@ expect exit=1\n@@@ match FAIL  \n%s\n## Open Questions\n' "$skeleton" > "$SELF/untagged-fail.case"
 
   planted=$(ls "$SELF" | wc -l | tr -d ' ')
   self_out=$(SPEC_LINT_TEST_CASES="$SELF" sh "$0" 2>&1) && self_rc=0 || self_rc=$?
@@ -294,7 +304,8 @@ depends_on: []
     "no-file-ok: declares no '@@@ file' directive" \
     "unwritten-ok: declared file(s) never written" \
     "an '@@@' line is not one of file/expect exit=/match/absent/systems" \
-    "stripped-crlf-ok: is named for CRLF but carries no CR"
+    "stripped-crlf-ok: is named for CRLF but carries no CR" \
+    "untagged-fail: expects exit 1 but matches no [F<n>]"
   do
     case "$self_out" in
       *"$want"*) ;;
@@ -309,7 +320,7 @@ depends_on: []
     echo "disk would pass silently, which is how a harness goes green over nothing."
     exit 1
   fi
-  echo "spec-lint-test: fixture guards verified — 4 guards, $planted vacuous cases refused."
+  echo "spec-lint-test: fixture guards verified — 5 guards, $planted vacuous cases refused."
 fi
 
 # ── self-test: spec-lint's two reader guards have to fire ──────────────────────
