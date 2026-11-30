@@ -1,0 +1,52 @@
+# Publishes THIS repository's own stats page, with the example specs in it, to GitHub Pages.
+# Maintenance for this template repo only: a derived project deletes it, with examples/ and
+# scripts/build-showcase.sh, and turns on the scaffold's own stats-pages.yml instead.
+#
+# The page is built by scripts/build-showcase.sh, which runs the scaffold's stats page,
+# scripts/stats/build_stats.py, in a scratch clone with examples/ added (the examples never ship in
+# the scaffold). It deploys from main, and from the one branch the repository variable
+# SHOWCASE_PAGES_BRANCH names, so a branch's page can be published before its PR. That branch must
+# also be allowed by the github-pages environment's deployment branch policy.
+
+name: Showcase Pages
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: showcase-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref_name == 'main' || github.ref_name == vars.SHOWCASE_PAGES_BRANCH
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fetch the branches
+        run: git fetch --no-tags origin '+refs/heads/*:refs/remotes/origin/*'
+      - name: Build the page
+        run: sh scripts/build-showcase.sh "$RUNNER_TEMP/stats"
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: ${{ runner.temp }}/stats
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

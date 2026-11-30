@@ -11,6 +11,13 @@ diff, land it on green CI, record what shipped.*
 You do not need prior experience with coding agents to use this. The sections below explain each
 concept before it's used.
 
+> **See a project in motion:** [the stats page](https://agurvich.github.io/spec-driven-development-template/)
+> is built from this repository on every push to `main`. It shows the tooling specs the scaffold ships
+> beside a handful of **example specs** from two made-up systems (`shop` and `web`), one at each status —
+> Planned, Ready, Blocked, In Progress, Unproven and Completed — so you can see what a project at
+> several stages looks like. The examples live in `examples/` and never ship in the scaffold; Draft
+> does not appear, because a Draft never reaches `main`.
+
 > **Built for Claude specifically.** It relies on conventions that are Claude's, not generic AI
 > features: a `CLAUDE.md` file that Claude loads automatically at the start of every session, `@docs/…`
 > references — two of them imports that load with it, the rest pointers Claude opens only when a
@@ -254,7 +261,8 @@ the router's table says.
    before a push, not in CI.)
 5. **Delete the mirror machinery.** Remove `scripts/check-mirror.sh`,
    `scripts/check-mirror-test.sh`, `scripts/sync-from-skill.sh`,
-   `.github/workflows/check-mirror.yml`, `scripts/signal-test.sh` and `.claude-plugin/`. The first four keep *this* template's two copies of the scaffold in step: the
+   `.github/workflows/check-mirror.yml`, `scripts/signal-test.sh`, `.claude-plugin/`, and the showcase
+   (`examples/`, `scripts/build-showcase.sh`, `.github/workflows/showcase-pages.yml`). The first four keep *this* template's two copies of the scaffold in step: the
    mirror check, the test of that check, the script that copies one over the other, and the workflow
    that runs them. In your project the check will fail, because it compares the root files against
    the copy inside the skill, so it goes red the moment you customize `CLAUDE.md` in step 2.
@@ -262,7 +270,9 @@ the router's table says.
    shell scripts it checks stay with you. It goes because the workflow you are deleting is the only
    thing that runs it, and its job is to check this template's own scripts, which reach you already
    checked.
-   `.claude-plugin/` publishes this template's skill, which your project does not do.
+   `.claude-plugin/` publishes this template's skill, which your project does not do, and the
+   showcase builds this repository's own stats page with example specs in it; your project's page is
+   `.github/workflows/stats-pages.yml`, turned on by the repository variable `STATS_PAGES`.
    Keep the tooling specs in `docs/specs/` (`SPEC-tooling-*`): they own the method your project runs
    by. If you use the plugin (see *Making the skill available*), delete
    `.claude/skills/spec-driven/` too, so the project does not carry a second copy that goes stale;
@@ -561,7 +571,7 @@ it, so that a check which has stopped firing is noticed, and CI runs it before t
 | `scripts/pr-queue/install-test.sh` | **POSIX** fixture corpus for the installer — its refusals, its enforcement summary, and what it does to a hook that is already there — built in throwaway repos under `$TMPDIR`. Run it whenever you change `install.sh`. | Claude |
 | `scripts/pr-queue/PROTOCOL.md` | The protocol the agents read: the four commands, what the lock covers, the configuration seams, and the stale-entry rules. | Claude (multi-agent runs) |
 | `scripts/sync-from-skill.sh` | Maintenance for **this template repo only** — regenerates the root scaffold from the skill's canonical copy. Delete it in a derived project. | Maintainers of this template |
-| `scripts/check-mirror.sh` | Maintenance for **this template repo only** — fails if the root scaffold has drifted from the canonical copy, in either direction. Two lists in the script name what is root-only by design and so exempt: exact files, and whole directories (`.claude-plugin/` is the one entry). Each entry is checked too — it must be written exactly as git lists the path (an entry such as `./README.md` or `.claude-plugin/` is refused by name rather than silently matching nothing), a listed file must exist and be a file rather than a directory, a listed directory must hold a tracked file, and the payload must ship nothing under it. Delete it in a derived project, where customizing `CLAUDE.md` makes it fail by design. | CI + maintainers |
+| `scripts/check-mirror.sh` | Maintenance for **this template repo only** — fails if the root scaffold has drifted from the canonical copy, in either direction. Two lists in the script name what is root-only by design and so exempt: exact files, and whole directories (`.claude-plugin/` and `examples/`). Each entry is checked too — it must be written exactly as git lists the path (an entry such as `./README.md` or `.claude-plugin/` is refused by name rather than silently matching nothing), a listed file must exist and be a file rather than a directory, a listed directory must hold a tracked file, and the payload must ship nothing under it. Delete it in a derived project, where customizing `CLAUDE.md` makes it fail by design. | CI + maintainers |
 | `scripts/check-mirror-test.sh` | Maintenance for **this template repo only** — the **POSIX** fixture corpus for the mirror check. A check that is only ever run on a healthy repository can stop working without anyone noticing, so this builds a small throwaway git repository for each problem the check can report and each reason it can give for refusing to run, and asserts the exact message each one produces. It also covers cases the check must leave alone, such as an untracked file or the skill's own `SKILL.md`. It then runs a **mutation sweep**: it works through a list of the script's checks, breaks each one in a copy of the script, and requires every case named for that check to fail. The sweep knows only the checks on its list, so it shows that those are tested and says nothing about a check added without a line there. Run it whenever you change `check-mirror.sh`. Delete it in a derived project. | CI + maintainers |
 | `scripts/signal-test.sh` | Maintenance for **this template repo only** — every script under `scripts/` with a `trap` must end its signal handling with one column-0 `trap 'exit N' HUP INT PIPE TERM`, trap no signal after it or off column 0, and exit with that N on each of the four. A script with no trap is not checked. A handler that only cleans up lets the shell resume after it; an untrapped signal kills dash without its EXIT trap. `--self-test` runs it against fixtures, one per way of breaking the rule. Delete it in a derived project. | CI + maintainers |
 | `scripts/stats/build_stats.py` | The **stats page**: one command that reads the repo (specs and their statuses, Blocked worked out, each In Progress and Unproven spec's branch and run, a timeline, repo numbers and a commit heatmap) and writes a static page. Reads only. Python 3 standard library — the scaffold's one non-`sh` tool. | You + CI |
@@ -578,6 +588,7 @@ it, so that a check which has stopped firing is noticed, and CI runs it before t
 | `.claude/skills/spec-driven/README.md` | Human-facing note on what the skill folder contains and how to install it. | You |
 | `.claude/skills/spec-driven/template/` | The **canonical copy** of the whole scaffold (see below). | The skill |
 | `.gitignore` | OS and editor cruft, plus common Node and Python build artifacts. | Git |
+| `examples/`, `scripts/build-showcase.sh`, `.github/workflows/showcase-pages.yml` | **The showcase**, for **this template repo only**: example specs in two made-up systems at every status `main` can hold, and the script and workflow that build this repository's [stats page](https://agurvich.github.io/spec-driven-development-template/) with them added in a scratch clone, so they never ship in the scaffold. The workflow deploys from `main`, and from the one branch the variable `SHOWCASE_PAGES_BRANCH` names. Delete all three in a derived project. | Maintainers of this template |
 | `.claude-plugin/marketplace.json` | Publishes this repository as a Claude Code **plugin marketplace** with one plugin, `spec-driven`: the skill at `.claude/skills/spec-driven/`, with its `source` set to that directory, so the plugin root holds only `SKILL.md`, `README.md` and the `template/` payload the skill scaffolds from. Rooting it there rather than at the repository root is load-bearing: `.claude/skills/` is not a directory a plugin scans, so a plugin rooted at the repository with no `skills` list loads no skill at all, and `claude plugin validate` still passes. It also keeps the plugin small, because a plugin loads `commands/`, `agents/`, `hooks/hooks.json`, `.mcp.json`, `bin/` and similar directories from its root, so a repository-rooted plugin would ship anything later added at the top of this repo to everyone who installed it. **This template repo only** — delete it in a derived project. | Claude Code (plugin install) |
 
 ## Why the scaffold exists in two places
@@ -601,11 +612,12 @@ situation, editing the root copy and copying it back into the skill is fine. Wha
 two end up identical and both are committed.)
 
 **Never hand-edit the root `docs/`, `CLAUDE.md`, or `.github/` in this repository** — they are
-generated. The next sync silently discards your change and then reports success. Seven files and one
-directory at the root are *not* mirrored, because they can't be: `README.md`, `.gitignore`, the four
-maintenance scripts (`sync-from-skill.sh`, `check-mirror.sh`, `check-mirror-test.sh` and
-`signal-test.sh`), `.github/workflows/check-mirror.yml`, and the `.claude-plugin/` directory, which
-publishes the skill. Those you edit directly.
+generated. The next sync silently discards your change and then reports success. Nine files and two
+directories at the root are *not* mirrored, because they can't be: `README.md`, `.gitignore`, the five
+maintenance scripts (`sync-from-skill.sh`, `check-mirror.sh`, `check-mirror-test.sh`,
+`signal-test.sh` and `build-showcase.sh`), the workflows `check-mirror.yml` and `showcase-pages.yml`,
+the `.claude-plugin/` directory, which publishes the skill, and `examples/`, the example specs on this
+repository's own stats page. Those you edit directly.
 
 **CI checks the mirror**, in both directions, because the two failures are different:
 
@@ -780,7 +792,8 @@ delete it. That check exists to keep the template's own two copies of the scaffo
 project has one scaffold, and customizing `CLAUDE.md` or `docs/` makes the root differ from the copy
 bundled in the skill. Remove `scripts/check-mirror.sh`, `scripts/check-mirror-test.sh`,
 `scripts/sync-from-skill.sh`, `.github/workflows/check-mirror.yml` and `scripts/signal-test.sh`,
-along with `.claude-plugin/`, which publishes this template's skill. `scripts/signal-test.sh` would
+along with `.claude-plugin/`, which publishes this template's skill, and the showcase
+(`examples/`, `scripts/build-showcase.sh`, `.github/workflows/showcase-pages.yml`). `scripts/signal-test.sh` would
 not fail in your project; it goes because that workflow is the only thing that runs it. This is the
 same list as step 5 of the Quick start, which gives the reason for each item. Keep the rest of `.claude/skills/spec-driven/` unless you use the plugin.
 
