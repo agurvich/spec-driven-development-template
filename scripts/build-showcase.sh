@@ -14,7 +14,9 @@
 #   3. for each examples/branches/<branch>/, make <branch> in the clone from that commit, with
 #      those spec files over docs/specs/ and SHOWCASE_MAIN replaced by the commit's short sha, so
 #      an Unproven example's run is read from its branch the way a real one is;
-#   4. run scripts/stats/build_stats.py in the clone, writing to OUT.
+#   4. run scripts/stats/build_stats.py in the clone, writing to OUT, then put the source's own
+#      HEAD in place of the scratch commit's sha in what it wrote, so the page names a commit a
+#      reader can open (the scratch commit is this one plus the examples).
 #
 # The working tree is never changed. Usage: sh scripts/build-showcase.sh OUT
 # POSIX sh; needs git and python3, as the stats page does.
@@ -61,6 +63,11 @@ status=0
     git checkout --quiet --detach "$here"
   done
   python3 scripts/stats/build_stats.py --out "$OUT"
+  src=$(git -C "$ROOT" rev-parse --short HEAD)
+  for f in "$OUT/index.html" "$OUT/stats.json"; do
+    sed "s/$main/$src/g" "$f" > "$f.new" && mv "$f.new" "$f"
+  done
+  grep -q "$main" "$OUT/index.html" "$OUT/stats.json" && { echo "build-showcase: the scratch sha $main is still in the page" >&2; exit 1; }
 ) || status=$?
 rm -rf "$SCRATCH"
 exit "$status"

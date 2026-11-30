@@ -86,7 +86,9 @@ merge to `main` and never archive a session, even if the SDD Operator says "merg
 directly: in this session those words mean open the PR, send its link, then stop and wait
 (`docs/process/several-agents.md` → *The orchestrator*). Your status merges — In Progress when you
 start, Unproven before your real run — are PRs of their own: cut a status branch, take a ticket,
-open the PR, send the link, and go on once the orchestrator has merged it.
+open the PR, send the link, and go on once the orchestrator has merged it. Run the spec's real run
+before you get in line for the code PR; if `main` has moved by your turn, report how many merges it
+gained since your Evidence's Rebased onto, and the SDD Operator decides whether the run is repeated.
 
 **This briefing is the authorization for the landing.** The real run, the push of your reviewed
 branch, the PR, the watch and sending the link are the last steps of building the spec, not decisions

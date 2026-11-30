@@ -22,7 +22,11 @@ whole idea, and the invariant is **one PR open at a time, taken in the order age
   that keeps your place. A holder that stops is this design's one real failure.
 - **The lock covers the whole PR lifecycle** — fetch, rebase, re-run your gates, push, open, watch
   to green, the orchestrator's merge, confirm `main` — not just the push; the session holds it while
-  it waits for that merge. The fetch is inside the lock because the wait
+  it waits for that merge. A spec's real run happens before the session gets in line, not inside the
+  lock, so it does not hold the line for the length of a run. When `main` has moved by the time the
+  session's turn comes, the rebase inside the lock moves the branch off the commit the run
+  recorded: the session reports how many merges `main` gained since its Evidence's Rebased onto, and
+  the SDD Operator decides whether the run is repeated (`spec-lifecycle.md`). The fetch is inside the lock because the wait
   is when peers merge. One ticket per PR, released between them, so a multi-PR spec does not
   hold the line for its whole duration.
 - **The queue is not a review.** It is the last thing between an already-reviewed branch and the
