@@ -1,5 +1,7 @@
 # The knowledge layout
 
+*Owner: SPEC-tooling-000.*
+
 Specs, decisions and rulebooks carry YAML frontmatter in the shape of the Open Knowledge Format
 (OKF v0.2): a `type`, a `title`, a one-sentence `description`, and the keys each kind needs. The
 frontmatter is the **one home** of what it states — a spec's status, a decision's fence, a

@@ -1,7 +1,13 @@
 # Completion ritual (keep the always-loaded tier lean)
 
-When a spec is done, in the same pass:
-1. Set the spec's frontmatter `spec_status: Completed`.
+*Owner: SPEC-tooling-000; the anti-regrowth rules below, SPEC-tooling-004.*
+
+The ritual's edits are part of the build: they ride in the reviewed diff, before the session sets
+Unproven, so the two diff reviews read them. After the real run only the Evidence section's run
+lines and the status change (`spec-lifecycle.md` → *The real run*). In the same pass:
+1. Set the spec's frontmatter `spec_status: Completed` and remove its `branch`, in the commit that
+   records a passed run — every spec, not only one that provides a command. Until then the spec is
+   Unproven, and the delivery doc and every other edit below are already in place.
 2. Regenerate the indexes — `sh scripts/gen-index.sh` — and commit them with it. They are never edited
    by hand; `docs-lint.sh` fails one that is stale.
 3. Write a **short** delivery doc at `docs/spec-delivery/SPEC-XXX-<name>.md` from
@@ -63,8 +69,8 @@ this way):
   lead its block of the generated index, so a reader who finds an area in one finds it in the other.
 - **When a doc moves, the pointers that rot unseen are in SOURCE files** — docstrings, infra
   comments, CI steps. A markdown-only sweep reports the tree clean. Grep the path, not the filename,
-  and fix the Draft specs too: a Draft is an unbuilt instruction, and pointing one at a deleted file
-  sends the next builder nowhere.
+  and fix the Ready specs too: a Ready spec is an unbuilt instruction, and pointing one at a deleted
+  file sends the next builder nowhere.
 - **A doc's own statement of when to read it must agree with CLAUDE.md's.** Both are cheap to write
   and neither is checked, so they drift silently and the reader follows the wrong one.
 - **Status never appears in the heading of a doc whose status can change** — an arc, an
@@ -87,6 +93,14 @@ this way):
   within a single commit of being written. Either delete the number and state the principle, or anchor
   the evidence to something immutable — a commit SHA, which a reader can re-measure — rather than to a
   live count.
+- **Docs state what is true and what comes next, never how it came to be.** Replace a stale line;
+  never annotate it.
+- **A finding an evidence doc leaves unsettled, whatever it is labelled, is an obligation, not a
+  record.** It gets an owner and a decision — a check that settles it, or a spec that removes what
+  rests on it — written on the finding itself, in the session that writes it; one found without an
+  owner gets one from whoever finds it. The owner is a spec or the SDD Operator, never a session,
+  because sessions are archived. An evidence doc is read when someone goes looking, so a doubt left
+  there is never seen by the next run of the thing it doubts.
 - **A rule practice consistently violates gets reconciled or deleted.** A dead rule trains agents to
   ignore the live ones.
 - **Routers and indexes carry only what self-describes.** Hand-maintained metadata (symbol counts,

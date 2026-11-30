@@ -1,9 +1,12 @@
 # Agent roles — which agent does which job
 
-The main session is an **orchestrator**. When it is given a task it delegates each artifact — the
-spec, the plan, the code, every review, every sweep — to a subagent in the role the **job** calls
-for, and keeps for itself only what the process assigns to the orchestrator: triage of emergent
-issues, escalation to the human, the push, the watch and the merge.
+*Owner: SPEC-tooling-000.*
+
+A session working a task delegates each artifact — the spec, the plan, the code, every review, every
+sweep — to a subagent in the role the **job** calls for, and keeps for itself only what the process
+assigns to the session: triage of emergent issues, escalation to the SDD Operator, the push, the
+watch, and the merge when it runs alone (`several-agents.md` → *The orchestrator*). A spec's build is
+itself a session, never a subagent (`session-rhythm.md`): the roles below work inside it.
 
 **Every subagent runs on the model that started the task.** The roles live in `.claude/agents/` and
 each declares `model: inherit`, which selects the main conversation's model. A role differs from
@@ -31,8 +34,8 @@ another by its brief, its tools and its isolation, never by its model.
 reviewer's context, so a one-line relay leaves it unable to act on the finding and it has to ask for
 the text. Pass each finding you have decided to fix verbatim to the agent who fixes it, with its
 file:line and, where one exists, its reproducing mutation or concrete failing input. Any answer
-from the human that an agent will act on or record is relayed the same way: the question as it was
-put to the human and the answer, word for word, to that agent, which records it in the file it
+from the SDD Operator that an agent will act on or record is relayed the same way: the question as it was
+put to the SDD Operator and the answer, word for word, to that agent, which records it in the file it
 writes (`authoring-a-spec.md`).
 
 ## Fences

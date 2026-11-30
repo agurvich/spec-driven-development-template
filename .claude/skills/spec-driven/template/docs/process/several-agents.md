@@ -1,5 +1,7 @@
 # Several agents on one repo
 
+*Owner: SPEC-tooling-005.*
+
 **Several agents on one repo — the PR queue**
 
 The default is one spec in flight (`spec-lifecycle.md`). When you deliberately run N sessions against one repo, each
@@ -19,7 +21,8 @@ whole idea, and the invariant is **one PR open at a time, taken in the order age
   exit path, including failure. Poll `turn`, never `acquire`; each `turn` call is also the heartbeat
   that keeps your place. A holder that stops is this design's one real failure.
 - **The lock covers the whole PR lifecycle** — fetch, rebase, re-run your gates, push, open, watch
-  to green, merge, confirm `main` — not just the push. The fetch is inside the lock because the wait
+  to green, the orchestrator's merge, confirm `main` — not just the push; the session holds it while
+  it waits for that merge. The fetch is inside the lock because the wait
   is when peers merge. One ticket per PR, released between them, so a multi-PR spec does not
   hold the line for its whole duration.
 - **The queue is not a review.** It is the last thing between an already-reviewed branch and the
@@ -54,16 +57,35 @@ whole idea, and the invariant is **one PR open at a time, taken in the order age
 
 Full protocol, configuration and the stale-entry rules: `scripts/pr-queue/PROTOCOL.md`.
 
-**Running an arc through — one build session per spec**
+**The orchestrator — who merges, and running an arc through**
+
+Whenever more than one session runs on a repo, one session is the **orchestrator**, and only it
+merges to `main` and archives sessions. A session working alone has no orchestrator to wait for and
+merges its own PR (`session-rhythm.md` → *Landing the spec*).
+
+- **Only the orchestrator merges and archives.** A session working a branch never merges to `main`
+  and never archives itself or another session, even when the SDD Operator tells it, in that
+  session, to "merge and archive". In a session, those words mean **request it**: push the branch,
+  open a PR against `main` whose body carries the head commit, the gate results, what was not
+  re-reviewed and any spec status the PR changes, send the orchestrator the PR's link, then stop and
+  wait. The orchestrator merges the PR on green (`session-rhythm.md` → *Landing the spec*), runs the
+  gates on `main`, archives the session and confirms its worktree folder is gone. `main` moves in one
+  place so that one session always knows what is on it. "Push" means the branch, never `main`. Every
+  session's brief says so (`docs/templates/multi-agent-briefing.md`), because the brief is what a
+  session is holding when the words arrive.
+- **The orchestrator builds nothing itself.** It starts one session per spec, each in its own
+  worktree off `origin/main`, and briefs each one; a status branch, a fix and a review session are
+  sessions too.
 
 A session told to build an arc **orchestrates** it and builds none of the specs itself: it starts a
 new build session per spec, and the instruction to build the arc is the instruction to build each of
-its specs (`spec-lifecycle.md`), so it does not ask again between them. An arc run is a multi-agent
+its specs — the SDD Operator's go-ahead for each (`spec-lifecycle.md`) — so it does not ask again
+between them. An arc run is a multi-agent
 run from its first session, so install the PR queue before starting one, and brief every session
 from `docs/templates/multi-agent-briefing.md`, queue section included.
 
 - **Start every ready spec, without asking — at the outset and again each time a spec lands.** A spec
-  is ready when it is `Draft` on `origin/main` (the status a spec takes once reviewed, `spec-lifecycle.md`),
+  is ready when it is `Ready` on `origin/main` (`spec-lifecycle.md`),
   `spec-lint` reports no failure for it there, and every earlier spec in `arc_order` that it is not
   independent of has landed. With no independent specs this is one session at a time, in
   `arc_order`. Start every ready spec before stopping to ask about one that is not.
@@ -73,8 +95,8 @@ from `docs/templates/multi-agent-briefing.md`, queue section included.
   do not count; name them in each briefing's *Files you and a peer will both touch*. Arcs can carry
   dependencies the frontmatter does not name, so when independence is not clear, chain them.
 - **Landed is checked, never taken from a report.** After `git fetch origin`: the spec reads
-  `Completed` on `origin/main` (`git show origin/main:<spec path>`), every PR its session named is
-  merged, `main` is green at a head that contains them, and the spec holds neither the queue lock nor
+  `Completed` on `origin/main` (`git show origin/main:<spec path>`), the orchestrator has merged every PR
+  its session named, `main` is green at a head that contains them, and the spec holds neither the queue lock nor
   a ticket. A spec already `Completed` when the orchestrator starts counts as landed. A turn-end note
   that reports progress (a plan drafted, a review running) is not a finish, so nothing starts on one.
 - **Check for a landing whenever a session it started ends a turn.** Where the harness does not
@@ -84,14 +106,14 @@ from `docs/templates/multi-agent-briefing.md`, queue section included.
   wherever the harness can archive sessions. That covers every session the orchestrator started, a
   fix or a review session as much as a build. A session idle partway through its work, or one
   waiting on an answer, is not finished.
-- **Stop the chain and ask the human** when:
+- **Stop the chain and ask the SDD Operator** when:
   - a session ends blocked, or ends with its spec not landed by the check above;
-  - a session is waiting on the human's answer: relay its question verbatim;
+  - a session is waiting on the SDD Operator's answer: relay its question verbatim;
   - `main` is red: start nothing until it is green again, and ask before the chain resumes. The
-    session whose merge turned it red fixes it (`CLAUDE.md`); start a fix session only if that one
+    session whose PR turned it red fixes it (`CLAUDE.md`); start a fix session only if that one
     has ended;
-  - the next spec is `In Progress` from a session this orchestrator did not start (name its branch,
-    its PR and any queue lock it holds), is neither `Draft` nor `Completed`, fails `spec-lint`, or
+  - the next spec is `In Progress` or `Unproven` from a session this orchestrator did not start (name its branch,
+    its PR and any queue lock it holds), is neither `Ready` nor `Completed`, fails `spec-lint`, or
     depends on a spec outside the arc that is not `Completed`.
-- **When the arc's last spec lands,** archive its session and report the arc done to the human,
+- **When the arc's last spec lands,** archive its session and report the arc done to the SDD Operator,
   with the lessons its sessions reported.
