@@ -224,7 +224,9 @@ check, and it is root-only, so the scaffold's `CLAUDE.md` cannot name it either.
 `check-mirror.sh` owes that file a case and a plant — the sweep breaks only the checks it has a
 plant for, so green from it says nothing about one it was never told of. A change to any
 script with a `trap` owes `sh scripts/signal-test.sh` for the same reason — CI runs it in the same
-workflow, with its `--self-test` first.
+workflow, with its `--self-test` first. A change to `examples/`, `scripts/build-showcase.sh` or anything the stats
+page reads owes `sh scripts/build-showcase.sh <out-dir>`, which builds this repo's own stats page with
+the example specs added (the showcase workflow publishes it from `main`).
 
 ## 3. Watch PRs and watch main
 
