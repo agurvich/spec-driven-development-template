@@ -47,3 +47,19 @@ jobs:
         run: env --default-signal=HUP,INT,PIPE,TERM sh scripts/signal-test.sh --self-test
       - name: Check every script exits on HUP, INT, PIPE and TERM
         run: env --default-signal=HUP,INT,PIPE,TERM sh scripts/signal-test.sh
+
+  # This repo's own stats page, with the example specs in it (scripts/build-showcase.sh), built on
+  # every PR so a change to the lint, the reader or the stats page that the examples fail is red
+  # here rather than at the next publish. It builds only; scripts/publish-showcase.sh publishes, by
+  # hand. Leave the scaffold's own STATS_PAGES variable off in this repo, so its stats-pages.yml
+  # never deploys over the showcase.
+  showcase:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The whole history: the stats page stops on a shallow clone.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Build the showcase stats page
+        run: sh scripts/build-showcase.sh "$RUNNER_TEMP/showcase"
