@@ -50,20 +50,25 @@ meant — a strict YAML reader elsewhere will not agree with this one about `tit
 | Key | Holds |
 |---|---|
 | `type` | `Spec` |
-| `id` | `SPEC-<number>`, equal to the filename's prefix |
+| `id` | `SPEC-<system>-NNN`, equal to the filename's prefix: a system from the project's closed list (`authoring-a-spec.md`), then three digits |
 | `title` | the feature's name — the spec carries no `#` title line; this is its one home |
 | `description` | one sentence: what it delivers, and for whom |
-| `spec_status` | `Draft`, `In Progress` or `Completed` (`spec-lifecycle.md`) |
-| `depends_on` | a flow list of spec ids, `[]` for none |
+| `spec_status` | `Planned`, `Ready`, `In Progress`, `Unproven` or `Completed` on `main`; `Draft` only on the spec branch that writes it, where the lint fails it (`spec-lifecycle.md`) |
+| `depends_on` | a flow list of spec ids, `[]` for none: the specs this one builds on, each Completed before its build starts |
+| `branch` | the build branch's short name, present exactly while the spec is `In Progress` or `Unproven` (`spec-lifecycle.md` → *The status merge*) |
 | `arc`, `arc_order` | both or neither: the arc's slug and the spec's place in it, a positive integer (`spec-lifecycle.md`) |
 
+A **Planned** spec is a stub: the file holds its frontmatter and no body, and `spec-lint` skips the
+section and body checks for it. The stub is what reserves the number, so the generated index lists
+it and an id named in another spec resolves to it.
+
 `spec_status`, not OKF's `status`: OKF's `status` is about trust (`draft` means unreviewed), and a
-reader who knows OKF would take our Draft — reviewed, not started — for unreviewed work. There is no
+reader who knows OKF would take our Ready — reviewed, not started — for unreviewed work. There is no
 *Last Updated*: it was hand-kept and unverifiable, and `git log` is the record. A spec may carry
 further keys (OKF allows them); nothing reads them.
 
 `spec-lint.sh` holds every one of these, in CI: the reader's refusals, the required keys, `type`,
-`id` against the filename, the status vocabulary, that every `depends_on` names a spec in the
+`id` against the filename and the system list, the status vocabulary, `branch` against the status, that every `depends_on` names a spec in the
 directory and not itself, the arc keys, that no two specs share an arc place, that no spec depends on
 one later in its own arc, that no two files share an id, and that neither a bold header line
 (`**Status:** …` and kin) nor a `# ` title line survives in the body as a second copy of the
@@ -80,8 +85,8 @@ merge conflict in an index is resolved by regenerating on the merged frontmatter
 
 The generator **refuses** a tree — writes nothing for it and leaves the committed index as it was —
 when any file in it cannot be read or lacks a key the index lists; docs-lint names the refusal.
-Specs are listed by number (SPEC-2 before SPEC-10), then every arc by name with its specs in
-`arc_order`; areas by directory name, and each area's decisions by file name.
+Specs are listed by system, then by number within it (an id with no system sorts first, by number,
+so SPEC-2 before SPEC-10), then every arc by name with its specs in `arc_order`; areas by directory name, and each area's decisions by file name.
 
 They are YAML and lowercase because OKF reserves `index.md` for a frontmatter-free markdown listing:
 an uppercase `INDEX.md` here would read to an OKF tool as a concept missing its frontmatter. The
@@ -233,7 +238,8 @@ Let `OLD` be the commit before the migration branch.
    `tests/spec-lint/` wholesale: `cp -R` never deletes, and a retired case left behind asserts a FAIL
    the new linter no longer prints.
 2. **Specs.** For each `docs/specs/SPEC-*.md`, write the frontmatter (`A spec's keys`, above): `id`
-   from the filename's `SPEC-<number>` prefix, `spec_status` from the bold *Status* header line,
+   from the filename's prefix, renamed to `SPEC-<system>-NNN` (the system the spec builds, from the
+   closed list `authoring-a-spec.md` asks the SDD Operator for; rename the file with it), `spec_status` from the bold *Status* header line (an old Draft, reviewed and waiting, is now Ready),
    `title` from the `# Spec:` line, `depends_on` from *Depends On* (`None` is `[]`), and
    `arc`/`arc_order` from the arcs section of the old `docs/specs/INDEX.md`. Write the one-sentence
    `description`. Write `title` and `description` **always double-quoted**, escaping `\` as `\\` and
