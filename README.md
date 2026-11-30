@@ -11,7 +11,7 @@ diff, land it on green CI, record what shipped.*
 You do not need prior experience with coding agents to use this. The sections below explain each
 concept before it's used.
 
-> **See a project in motion:** [the stats page](https://agurvich.github.io/spec-driven-development-template/)
+> **See a project in motion:** [the stats page](https://alexbgurvi.ch/spec-driven-development-template/)
 > is built from this repository on every push to `main`. It shows the tooling specs the scaffold ships
 > beside a handful of **example specs** from two made-up systems (`shop` and `web`), one at each status —
 > Planned, Ready, Blocked, In Progress, Unproven and Completed — so you can see what a project at
@@ -588,7 +588,7 @@ it, so that a check which has stopped firing is noticed, and CI runs it before t
 | `.claude/skills/spec-driven/README.md` | Human-facing note on what the skill folder contains and how to install it. | You |
 | `.claude/skills/spec-driven/template/` | The **canonical copy** of the whole scaffold (see below). | The skill |
 | `.gitignore` | OS and editor cruft, plus common Node and Python build artifacts. | Git |
-| `examples/`, `scripts/build-showcase.sh`, `.github/workflows/showcase-pages.yml` | **The showcase**, for **this template repo only**: example specs in two made-up systems at every status `main` can hold, and the script and workflow that build this repository's [stats page](https://agurvich.github.io/spec-driven-development-template/) with them added in a scratch clone, so they never ship in the scaffold. The workflow deploys from `main`, and from the one branch the variable `SHOWCASE_PAGES_BRANCH` names. Delete all three in a derived project. | Maintainers of this template |
+| `examples/`, `scripts/build-showcase.sh`, `.github/workflows/showcase-pages.yml` | **The showcase**, for **this template repo only**: example specs in two made-up systems at every status `main` can hold, and the script and workflow that build this repository's [stats page](https://alexbgurvi.ch/spec-driven-development-template/) with them added in a scratch clone, so they never ship in the scaffold. The workflow deploys from `main`, and from the one branch the variable `SHOWCASE_PAGES_BRANCH` names. Delete all three in a derived project. | Maintainers of this template |
 | `.claude-plugin/marketplace.json` | Publishes this repository as a Claude Code **plugin marketplace** with one plugin, `spec-driven`: the skill at `.claude/skills/spec-driven/`, with its `source` set to that directory, so the plugin root holds only `SKILL.md`, `README.md` and the `template/` payload the skill scaffolds from. Rooting it there rather than at the repository root is load-bearing: `.claude/skills/` is not a directory a plugin scans, so a plugin rooted at the repository with no `skills` list loads no skill at all, and `claude plugin validate` still passes. It also keeps the plugin small, because a plugin loads `commands/`, `agents/`, `hooks/hooks.json`, `.mcp.json`, `bin/` and similar directories from its root, so a repository-rooted plugin would ship anything later added at the top of this repo to everyone who installed it. **This template repo only** — delete it in a derived project. | Claude Code (plugin install) |
 
 ## Why the scaffold exists in two places
