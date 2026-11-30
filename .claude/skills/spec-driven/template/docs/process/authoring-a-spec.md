@@ -147,14 +147,10 @@ What makes each section *buildable*:
   proposed against what was kept, and distil any new pattern into this part, where it is method
   rather than taste, and into the voice corpus.
 
-`scripts/spec-lint.sh` holds specs to these rules in CI: the frontmatter (`knowledge-layout.md` →
-*Frontmatter* lists those checks), the required sections, no "Open Questions" / "Checkpoint"
-heading, no open code fence, the In Scope tags, the `(Ready merge)` tag, every id named in the body
-resolving to a spec, and the Evidence section's shape; and it **warns** on unfilled placeholders, a
-spec with FRs but no acceptance criteria anywhere in it, and a spec carrying more than 8 FRs. Its
-checks are SPEC-tooling-000 FR-005, one rule each, numbered F1 and up so a failure, the fixtures in
-`tests/spec-lint/` that assert it and that list name the same check; `scripts/spec-lint-test.sh` runs the fixtures.
-What the lint cannot read — a vacuous acceptance criterion, one FR missing criteria while its
+`scripts/spec-lint.sh` holds specs to these rules in CI. Its checks are SPEC-tooling-000 FR-005,
+one rule each, numbered F1 and up so a failure, the fixtures in `tests/spec-lint/` that assert it and
+that list name the same check; the list lives there and in the script's header.
+`scripts/spec-lint-test.sh` runs the fixtures. What the lint cannot read — a vacuous acceptance criterion, one FR missing criteria while its
 neighbours have them, two FRs that cannot both hold, a decision promised in a declarative sentence,
 two specs that name each other in prose — is what the reviewer gate is for.
 

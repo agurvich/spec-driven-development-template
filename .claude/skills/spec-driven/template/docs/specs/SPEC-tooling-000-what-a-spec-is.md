@@ -215,7 +215,7 @@ own run, and a spec's evidence and the code it proves arrive together.
   | Planned | frontmatter only, `spec_status: Planned`, no `branch` |
   | Ready | `spec_status: Ready`, no `branch` |
   | In Progress | `spec_status: In Progress`, with `branch` naming its build branch |
-  | Unproven | `spec_status: Unproven`, with `branch`, and an Evidence section |
+  | Unproven | `spec_status: Unproven`, with `branch`; its Evidence section and delivery doc are on the build branch |
   | Completed | `spec_status: Completed`, no `branch`, and an Evidence section whose Result begins `passed:` |
 
 - A spec is born Draft on its spec branch. It goes to a fresh-context reviewer, then a voice pass,
@@ -328,7 +328,8 @@ progress there.
 - A spec whose real run is its gates names them in Command, and Result gives their outcome.
 - The Evidence section is the one place a spec holds measured numbers, and only those of its own
   run. Every other measurement goes in `docs/evidence/`.
-- Every Unproven and Completed spec has an Evidence section.
+- Every Completed spec has an Evidence section. An Unproven spec's Evidence is on its build branch
+  until the Completed merge brings it; the copy on `main` need not hold one.
 - A spec names another spec's run only in its prose.
 
 #### Acceptance Criteria:
@@ -463,7 +464,7 @@ The Evidence section. It fails when:
 - F25 Started or Finished is neither `not yet` nor `YYYY-MM-DD HH:MM UTC`;
 - F26 a Completed spec's Evidence still reads `not yet` somewhere;
 - F27 a Completed spec's Result does not begin `passed:`;
-- F28 a Completed or Unproven spec has no Evidence section.
+- F28 a Completed spec has no Evidence section.
 
 What any spec, and the run itself, must hold. It fails when:
 
@@ -523,14 +524,14 @@ its status, stops at the PR that brought it.
 
 ```
 # scripts/spec-lint.sh
-SYSTEMS="tooling"                                        # a project adds its own
-ID_RE="SPEC-(<system>)-[0-9][0-9][0-9]"
-WRITTEN="Planned Ready In Progress Unproven Completed"   # what main may hold
-NEEDS_BRANCH="In Progress Unproven"
-EVIDENCE_LINES="Command Rebased onto Code Started Finished Result"   # in this order
-AC_MERGE_TAG="(Ready merge)"   # the one merge a criterion's opening tag may name
-IN_SCOPE_TAGS="NEW FEATURE|FEATURE ENHANCEMENT|REMOVAL|DECISION"
-FR_CEILING=8
+FR_CEILING=8          # above this many distinct FRs, a WARN
+SYSTEMS="tooling"     # the closed list of systems; a project adds its own, space-separated
+SYSTEM_ALT=...        # SYSTEMS joined with |, for the id pattern
+FORM="SPEC-<system>-NNN (system one of: $SYSTEMS; three digits)"   # named in every id FAIL
+# The statuses main may hold (Planned, Ready, In Progress, Unproven, Completed), the statuses that
+#   need branch (In Progress, Unproven), the six Evidence lines in order (Command, Rebased onto,
+#   Code, Started, Finished, Result), the one merge tag a criterion may open with ((Ready merge))
+#   and the four In Scope tags are written inline in the checks that use them, not as settings.
 # body ids are read outside fenced blocks and HTML comments; the template's placeholder id and a
 #   glob name a shape, not a spec; a file name resolves through the id it opens with
 # an Evidence line reads "- **<label>:** <value>"; the value is everything after the label

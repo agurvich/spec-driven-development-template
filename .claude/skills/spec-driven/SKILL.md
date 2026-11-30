@@ -344,8 +344,8 @@ missing required section (`## Overview`, `## Scope`, `## Functional Requirements
 Scope bullet without `NEW FEATURE:`, `FEATURE ENHANCEMENT:`, `REMOVAL:` or `DECISION:`; a criterion
 tagged with a merge other than `(Ready merge)`; an id named in the body that is malformed or names no
 spec file; and the Evidence section's shape — last, its six lines in order, no second one, the first
-four all `not yet` or all filled, UTC stamps, present for every Unproven and Completed spec, and for
-a Completed one no `not yet` and a Result beginning `passed:`; and a spec directory that does not
+four all `not yet` or all filled, UTC stamps, present for every Completed spec, with no `not yet` and a Result
+beginning `passed:`; and a spec directory that does not
 exist. A Planned stub is held to its
 frontmatter only. **ERROR** (exit 2): the reader (`scripts/frontmatter.awk`) is missing, fails, or
 returns no verdict, or a signal (HUP, INT, PIPE or TERM) stopped the run. **WARN** (exit 0): unfilled
@@ -368,8 +368,8 @@ reader refuses or that lacks `type: Decision`, `title` or a `description` — it
 above its `## History`; a History missing, undated, out of newest-first order or not last; a `# `
 title line in a body; a `.md` flat under `docs/decisions/`, one a level below an area, or one named
 `index.md` or `log.md`; a pointer in a fence that resolves to nothing; an area whose `governs` globs
-have no matching rule, or a rule for an area that governs none; a `spec_status: Completed` or `Unproven`
-spec with no `docs/spec-delivery/<id>-*.md`, or a spec whose `spec_status` or id cannot be read; a generated index
+have no matching rule, or a rule for an area that governs none; a `spec_status: Completed` spec
+with no `docs/spec-delivery/<id>-*.md`, or a spec whose `spec_status` or id cannot be read; a generated index
 (`docs/specs/index.yaml`, `docs/decisions/index.yaml`) missing, stale or refused by `gen-index.sh`, or a
 stub at the old `docs/specs/INDEX.md`; a rulebook under `docs/best-practices/` without its frontmatter, with a footnote
 that names no source or a source nothing cites, or past its `stale_after` (the one check that reads
