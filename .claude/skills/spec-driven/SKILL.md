@@ -338,18 +338,30 @@ like any other and merges before the spec that cites it, or travels on that spec
 
 ## spec-lint reference
 
-`scripts/spec-lint.sh [dir]` (default `docs/specs`). **FAIL** (exit 1): a spec whose frontmatter the
-shared reader refuses, or that lacks `type: Spec`, an `id` equal to its filename prefix, `title`,
-`description`, a `spec_status` of Draft, In Progress or Completed, or a `depends_on` list naming specs
-that exist (not itself); arc keys that are half-present, malformed, ambiguous (two specs in one place)
-or that contradict a dependency; two files with one id; a bold header line (`**Status:** …`) left in
-the body; a spec missing a required section (`## Overview`, `## Scope`, `## Functional Requirements`,
-`## Implementation Phases`), or containing an `Open Questions` / `Checkpoint` heading. **ERROR** (exit
-2): the reader (`scripts/frontmatter.awk`) is missing, fails, or returns no verdict, or a signal (HUP, INT, PIPE or TERM) stopped the run. **WARN** (exit 0): unfilled placeholders, a
-spec with FRs but no acceptance criteria anywhere in it, and a spec carrying more than
-`FR_CEILING` (8) distinct FRs. POSIX `sh` — no runtime dependency. `scripts/spec-lint-test.sh` is its
-fixture corpus (`tests/spec-lint/*.case`, plus an unfilled copy of the spec template as a live case):
-CI runs it before the lint, and a change to the linter runs it locally.
+`scripts/spec-lint.sh [dir]` (default `docs/specs`). Its checks are numbered F1–F28, and each FAIL
+line names its file and, where there is one, its line. **FAIL** (exit 1): a spec whose frontmatter
+the shared reader refuses, or that lacks `type: Spec`, `title`, `description` or `depends_on`; an
+`id` that is not `SPEC-<system>-NNN` with a system from `SYSTEMS` (set at the top of the script;
+`tooling` ships) or not the filename prefix; two files with one id; a `spec_status` other than
+Planned, Ready, In Progress, Unproven or Completed — Draft and Blocked each fail with a message of
+their own, since neither is ever written on `main`; a `depends_on` that is not a flow list, names a
+malformed id, no spec, itself, or a later spec in its own arc, or closes a cycle; arc keys that are
+half-present, malformed or ambiguous; `branch` missing while In Progress or Unproven, or present at
+any other status; a Planned stub with a body; a bold header line or a `# ` title line in the body; a
+missing required section (`## Overview`, `## Scope`, `## Functional Requirements`,
+`## Implementation Phases`) or an `Open Questions` / `Checkpoint` heading; an open code fence; an In
+Scope bullet without `NEW FEATURE:`, `FEATURE ENHANCEMENT:`, `REMOVAL:` or `DECISION:`; a criterion
+tagged with a merge other than `(Ready merge)`; an id named in the body that is malformed or names no
+spec file; and the Evidence section's shape — last, its six lines in order, no second one, the first
+four all `not yet` or all filled, UTC stamps, present for every Unproven and Completed spec, and for
+a Completed one no `not yet` and a Result beginning `passed:`. A Planned stub is held to its
+frontmatter only. **ERROR** (exit 2): the reader (`scripts/frontmatter.awk`) is missing, fails, or
+returns no verdict, or a signal (HUP, INT, PIPE or TERM) stopped the run. **WARN** (exit 0): unfilled
+placeholders, a spec with FRs but no acceptance criteria anywhere in it, and a spec carrying more
+than `FR_CEILING` (8) distinct FRs. POSIX `sh` — no runtime dependency.
+`scripts/spec-lint-test.sh` is its fixture corpus (`tests/spec-lint/*.case`, a failing and a silent
+case for each check, plus an unfilled copy of the spec template as a live case): CI runs it before
+the lint, and a change to the linter runs it locally. The check list is SPEC-tooling-000 FR-005.
 
 ## docs-lint reference
 
@@ -364,8 +376,8 @@ reader refuses or that lacks `type: Decision`, `title` or a `description` — it
 above its `## History`; a History missing, undated, out of newest-first order or not last; a `# `
 title line in a body; a `.md` flat under `docs/decisions/`, one a level below an area, or one named
 `index.md` or `log.md`; a pointer in a fence that resolves to nothing; an area whose `governs` globs
-have no matching rule, or a rule for an area that governs none; a `spec_status: Completed` spec with no
-`docs/spec-delivery/SPEC-NNN-*.md`, or a spec whose `spec_status` cannot be read; a generated index
+have no matching rule, or a rule for an area that governs none; a `spec_status: Completed` or `Unproven`
+spec with no `docs/spec-delivery/<id>-*.md`, or a spec whose `spec_status` or id cannot be read; a generated index
 (`docs/specs/index.yaml`, `docs/decisions/index.yaml`) missing, stale or refused by `gen-index.sh`, or a
 stub at the old `docs/specs/INDEX.md`; a rulebook under `docs/best-practices/` without its frontmatter, with a footnote
 that names no source or a source nothing cites, or past its `stale_after` (the one check that reads
@@ -386,8 +398,8 @@ cells, a second table or a row whose Agent cell names a model, a leftover
 agent or decision file in a subdirectory of its tree (dotfiles there are checked like any other file);
 and, in any standing doc, script or workflow file, a dated measurement — `measured` or `as of`
 beside an ISO date — with no short commit SHA in the same paragraph, bullet or comment block
-(frozen records under `docs/specs`, `docs/spec-delivery` and `docs/templates` are exempt, and so
-is `tests/`). **ERROR** (exit 2): the reader or the index generator is missing, fails, or returns no verdict, or a signal (HUP, INT, PIPE or TERM) stopped the run. Nothing is exempt: the shipped example area and decision are conformant, so a
+(frozen records under `docs/specs`, `docs/spec-delivery`, `docs/templates` and `docs/evidence` are
+exempt, and so is `tests/`). **ERROR** (exit 2): the reader or the index generator is missing, fails, or returns no verdict, or a signal (HUP, INT, PIPE or TERM) stopped the run. Nothing is exempt: the shipped example area and decision are conformant, so a
 fresh scaffold is green by conformance. **`scripts/docs-lint-test.sh` is its fixture corpus — run it after any change to
 `docs-lint.sh`.** The linter passing against your own docs says nothing about whether its checks
 work; the corpus is what says that. The budgets are **ratchets against accretion**: when one fires because a doc grew a line at a time, cut and re-ratchet at the new
