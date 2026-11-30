@@ -67,7 +67,10 @@ status=0
   for f in "$OUT/index.html" "$OUT/stats.json"; do
     sed "s/$main/$src/g" "$f" > "$f.new" && mv "$f.new" "$f"
   done
-  grep -q "$main" "$OUT/index.html" "$OUT/stats.json" && { echo "build-showcase: the scratch sha $main is still in the page" >&2; exit 1; }
+  if grep -q "$main" "$OUT/index.html" "$OUT/stats.json"; then
+    echo "build-showcase: the scratch sha $main is still in the page" >&2
+    exit 1
+  fi
 ) || status=$?
 rm -rf "$SCRATCH"
 exit "$status"
