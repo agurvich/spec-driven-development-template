@@ -204,9 +204,9 @@ docs/evidence/queries/                 the queries and requests behind Measured 
 
 ## Evidence
 
-- **Command:** not yet
-- **Rebased onto:** not yet
-- **Code:** not yet
-- **Started:** not yet
+- **Command:** `sh scripts/spec-lint.sh docs/specs && sh scripts/docs-lint.sh`
+- **Rebased onto:** 2348df4
+- **Code:** 8d72bb9
+- **Started:** 2026-11-30 22:12 UTC
 - **Finished:** not yet
 - **Result:** not yet

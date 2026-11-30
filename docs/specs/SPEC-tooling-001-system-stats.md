@@ -272,9 +272,9 @@ tests/stats/test_build_stats.py       its tests (unittest)
 
 ## Evidence
 
-- **Command:** not yet
-- **Rebased onto:** not yet
-- **Code:** not yet
-- **Started:** not yet
+- **Command:** `python3 -m unittest discover -s tests/stats && python3 scripts/stats/build_stats.py --out <dir> && sh scripts/publish-showcase.sh fork`, then the page fetched from https://alexbgurvi.ch/spec-driven-development-template/
+- **Rebased onto:** 2348df4
+- **Code:** 8d72bb9
+- **Started:** 2026-11-30 22:12 UTC
 - **Finished:** not yet
 - **Result:** not yet

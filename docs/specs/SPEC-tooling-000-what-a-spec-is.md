@@ -600,9 +600,9 @@ docs/specs/SPEC-tooling-00[0-5]-*.md   the tooling specs, 004 and 005 as Planned
 
 ## Evidence
 
-- **Command:** not yet
-- **Rebased onto:** not yet
-- **Code:** not yet
-- **Started:** not yet
+- **Command:** `sh scripts/spec-lint.sh docs/specs && sh scripts/spec-lint-test.sh && sh scripts/docs-lint.sh && sh scripts/docs-lint-test.sh`
+- **Rebased onto:** 2348df4
+- **Code:** 8d72bb9
+- **Started:** 2026-11-30 22:10 UTC
 - **Finished:** not yet
 - **Result:** not yet
