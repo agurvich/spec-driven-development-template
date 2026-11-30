@@ -18,15 +18,10 @@ skill:
     generated `docs/specs/index.yaml`.
 - `docs/templates/spec-template.md`: the frontmatter, the sections in order, the four tags, What
   happens / Why / Rules, `(Ready merge)`, and the Evidence section inside an HTML comment.
-- `scripts/spec-lint.sh`: checks F1 to F28 and three warnings, listed by number in its header.
+- `scripts/spec-lint.sh`: checks F1 to F31 and three warnings, listed by number in its header.
 - `scripts/spec-lint-test.sh` and `tests/spec-lint/`: a failing and a silent case for each check.
   `.github/workflows/spec-lint.yml` runs the cases before the lint.
 - SPEC-tooling-004 and SPEC-tooling-005 reserved as Planned stubs.
-
-### Deliberate deviations
-
-- A failure line names its file, line and rule, but not its F-number; the number lives in the
-  header comment, and the cases are named by what they test.
 
 ## Who owns each file
 

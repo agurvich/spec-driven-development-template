@@ -22,8 +22,7 @@ from this closed list:
 A project adds a row per system it builds — a layer, a surface, a service, each with what it builds
 and what it never touches — and the same name to `SYSTEMS` at the top of `scripts/spec-lint.sh`. The
 list is the SDD Operator's call. A spec is its file `docs/specs/SPEC-<system>-NNN-<name>.md`;
-`ls docs/specs/SPEC-tooling-*` is what tooling holds. A system is built once it has a Completed spec
-and its code folder. A tooling spec either constrains the process (a rule, a lint, a hook, a
+`ls docs/specs/SPEC-tooling-*` is what tooling holds. A system is built once it has a Completed spec. A tooling spec either constrains the process (a rule, a lint, a hook, a
 template), or provides a tool that shows its state, or both; every other system's specs constrain
 code.
 
@@ -153,8 +152,8 @@ What makes each section *buildable*:
 heading, no open code fence, the In Scope tags, the `(Ready merge)` tag, every id named in the body
 resolving to a spec, and the Evidence section's shape; and it **warns** on unfilled placeholders, a
 spec with FRs but no acceptance criteria anywhere in it, and a spec carrying more than 8 FRs. Its
-checks are SPEC-tooling-000 FR-005, one rule each, numbered so a failure, its fixture in
-`tests/spec-lint/` and that list name the same thing; `scripts/spec-lint-test.sh` runs the fixtures.
+checks are SPEC-tooling-000 FR-005, one rule each, numbered F1 and up so a failure, the fixtures in
+`tests/spec-lint/` that assert it and that list name the same check; `scripts/spec-lint-test.sh` runs the fixtures.
 What the lint cannot read — a vacuous acceptance criterion, one FR missing criteria while its
 neighbours have them, two FRs that cannot both hold, a decision promised in a declarative sentence,
 two specs that name each other in prose — is what the reviewer gate is for.

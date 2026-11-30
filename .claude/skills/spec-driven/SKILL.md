@@ -338,8 +338,8 @@ like any other and merges before the spec that cites it, or travels on that spec
 
 ## spec-lint reference
 
-`scripts/spec-lint.sh [dir]` (default `docs/specs`). Its checks are numbered F1–F28, and each FAIL
-line names its file and, where there is one, its line. **FAIL** (exit 1): a spec whose frontmatter
+`scripts/spec-lint.sh [dir]` (default `docs/specs`). Its checks are numbered F1–F31, and each FAIL
+line names its check as `[F<n>]`, its file and, where there is one, its line. **FAIL** (exit 1): a spec whose frontmatter
 the shared reader refuses, or that lacks `type: Spec`, `title`, `description` or `depends_on`; an
 `id` that is not `SPEC-<system>-NNN` with a system from `SYSTEMS` (set at the top of the script;
 `tooling` ships) or not the filename prefix; two files with one id; a `spec_status` other than
@@ -354,7 +354,8 @@ Scope bullet without `NEW FEATURE:`, `FEATURE ENHANCEMENT:`, `REMOVAL:` or `DECI
 tagged with a merge other than `(Ready merge)`; an id named in the body that is malformed or names no
 spec file; and the Evidence section's shape — last, its six lines in order, no second one, the first
 four all `not yet` or all filled, UTC stamps, present for every Unproven and Completed spec, and for
-a Completed one no `not yet` and a Result beginning `passed:`. A Planned stub is held to its
+a Completed one no `not yet` and a Result beginning `passed:`; and a spec directory that does not
+exist. A Planned stub is held to its
 frontmatter only. **ERROR** (exit 2): the reader (`scripts/frontmatter.awk`) is missing, fails, or
 returns no verdict, or a signal (HUP, INT, PIPE or TERM) stopped the run. **WARN** (exit 0): unfilled
 placeholders, a spec with FRs but no acceptance criteria anywhere in it, and a spec carrying more

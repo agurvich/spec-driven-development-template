@@ -36,7 +36,7 @@ template, and every tool, template and part of `docs/process/` that no other too
 - DECISION: Two systems that need each other make four specs, two in each: the spec in each that
   needs nothing from the other, built first, then the spec in one system that needs the other, then
   the spec in the other that needs it (FR-001)
-- DECISION: A system is built once it has a Completed spec and its code folder (FR-001)
+- DECISION: A system is built once it has a Completed spec (FR-001)
 - NEW FEATURE: Seven statuses, each with one meaning, and the lifecycle a spec moves through
   (FR-002)
 - DECISION: Planned means a number is reserved. A Planned spec is a stub file that holds only its
@@ -71,7 +71,7 @@ template, and every tool, template and part of `docs/process/` that no other too
 - DECISION: `docs-lint` and its test are their own spec, SPEC-tooling-004. How agents work side by
   side, with the PR queue as one of its rules, is SPEC-tooling-005. What an evidence session does
   is SPEC-tooling-003 (FR-004)
-- NEW FEATURE: `spec-lint` holds specs to the rules FR-005 numbers F1 to F28, and its test holds a
+- NEW FEATURE: `spec-lint` holds specs to the rules FR-005 numbers F1 to F31, and its test holds a
   failing and a silent case for each (FR-005)
 
 ### Out of Scope
@@ -126,7 +126,7 @@ and a File & Folder Structure. It never holds an Open Questions or a Checkpoint 
 `docs/specs/index.yaml` lists every spec, generated from the frontmatter by
 `sh scripts/gen-index.sh` and never edited by hand.
 
-A system is built once it has a Completed spec and its code folder.
+A system is built once it has a Completed spec.
 
 A requirement that spans two systems is a spec in each. When the two systems need each other, it is
 four specs, two in each system, each with its own number. In systems A and B:
@@ -465,7 +465,14 @@ The Evidence section. It fails when:
 - F27 a Completed spec's Result does not begin `passed:`;
 - F28 a Completed or Unproven spec has no Evidence section.
 
-Each failure names the file, and the line where there is one, and the rule it broke. The lint also
+What any spec, and the run itself, must hold. It fails when:
+
+- F29 a spec lacks `## Overview`, `## Scope`, `## Functional Requirements` or
+  `## Implementation Phases`;
+- F30 a heading names Open Questions or Checkpoint;
+- F31 the directory it is given is not a directory, so nothing was linted.
+
+Each failure names its check as `[F<n>]`, the file, the line where there is one, and the rule it broke. The lint also
 warns, exiting 0, on an unfilled template placeholder, on a spec with FRs and no acceptance
 criteria anywhere in it, and on a spec with more than 8 FRs. It exits 2 when the frontmatter reader
 is missing, fails or returns no verdict for a file, and when a signal stops it.
@@ -476,7 +483,7 @@ its status, stops at the PR that brought it.
 
 **Rules.**
 
-- The lint makes no check other than F1 to F28 and the three warnings.
+- The lint makes no check other than F1 to F31 and the three warnings.
 - The lint reads the frontmatter through `scripts/frontmatter.awk`, the one reader `docs-lint` and
   `gen-index.sh` also use.
 - `spec-lint` never works out Blocked, so a Ready spec that depends on an unfinished one passes, and
@@ -493,10 +500,10 @@ its status, stops at the PR that brought it.
 
 #### Acceptance Criteria:
 
-- [ ] The header comment of `scripts/spec-lint.sh` lists F1 to F28, each by its number, with the
+- [ ] The header comment of `scripts/spec-lint.sh` lists F1 to F31, each by its number, with the
       rule this FR gives it, and no other numbered check.
-- [ ] `tests/spec-lint/` holds, for each of F1 to F28, a case that fails with that check's text and
-      a case on which it stays silent.
+- [ ] `tests/spec-lint/` holds, for each of F1 to F31, a case that fails with that check's text and
+      its `[F<n>]`, and a case on which it stays silent.
 - [ ] A spec at Draft fails with the message saying Draft never reaches `main`, and a spec at
       Blocked fails with the message saying Blocked is worked out, never written.
 - [ ] An Unproven spec with no `branch` fails, and so does a Ready spec with one.
@@ -558,7 +565,7 @@ docs/process/authoring-a-spec.md       the id, the systems, the sections, the on
 docs/process/knowledge-layout.md       the frontmatter and a spec's keys; the generated index
 docs/templates/spec-template.md        the frontmatter, the sections, the Evidence section
 docs/templates/spec-completion-template.md
-scripts/spec-lint.sh                   F1 to F28 and the three warnings
+scripts/spec-lint.sh                   F1 to F31 and the three warnings
 scripts/spec-lint-test.sh              parses spec-lint with sh -n, then runs tests/spec-lint/
 tests/spec-lint/*.case                 a failing and a silent case for each check
 .github/workflows/spec-lint.yml        runs spec-lint-test.sh before spec-lint.sh
@@ -580,7 +587,7 @@ docs/specs/SPEC-tooling-00[0-5]-*.md   the tooling specs, 004 and 005 as Planned
 ### Phase 2: The lint
 
 - Cases first: a failing case per check in FR-005 asserting its text, and the silent cases.
-- Then the checks in `spec-lint.sh`, its header comment listing F1 to F28, and the CI workflow
+- Then the checks in `spec-lint.sh`, its header comment listing F1 to F31, and the CI workflow
   running the cases before the lint.
 
 ### Phase 3: The run
