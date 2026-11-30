@@ -3,9 +3,8 @@ type: Spec
 id: SPEC-tooling-001
 title: "System stats page"
 description: "One command writes a page of where the repo stands, its specs and its commits, published to GitHub Pages, for anyone who wants the state without reading the specs."
-spec_status: Unproven
+spec_status: Completed
 depends_on: [SPEC-tooling-000]
-branch: skill-fraud-analytix-process
 ---
 
 ## Overview
@@ -276,5 +275,5 @@ tests/stats/test_build_stats.py       its tests (unittest)
 - **Rebased onto:** 2348df4
 - **Code:** 8d72bb9
 - **Started:** 2026-11-30 22:12 UTC
-- **Finished:** not yet
-- **Result:** not yet
+- **Finished:** 2026-11-30 22:13 UTC
+- **Result:** passed: 37 tests OK; the page written (6 specs, 66 commits, commit 8d72bb9); published to gh-pages and served with status 200, naming commit 8d72bb9

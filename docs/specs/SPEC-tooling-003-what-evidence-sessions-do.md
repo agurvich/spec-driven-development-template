@@ -3,9 +3,8 @@ type: Spec
 id: SPEC-tooling-003
 title: "What evidence sessions do"
 description: "What an evidence session does, the doc it writes and how a spec uses it, for every session that gathers facts before a spec is written."
-spec_status: Unproven
+spec_status: Completed
 depends_on: [SPEC-tooling-000]
-branch: skill-fraud-analytix-process
 ---
 
 ## Overview
@@ -208,5 +207,5 @@ docs/evidence/queries/                 the queries and requests behind Measured 
 - **Rebased onto:** 2348df4
 - **Code:** 8d72bb9
 - **Started:** 2026-11-30 22:12 UTC
-- **Finished:** not yet
-- **Result:** not yet
+- **Finished:** 2026-11-30 22:12 UTC
+- **Result:** passed: spec-lint 0 file(s) failed, 0 warning(s); docs-lint ok

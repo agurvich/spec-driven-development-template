@@ -3,9 +3,8 @@ type: Spec
 id: SPEC-tooling-002
 title: "The stats page shows every status"
 description: "The stats page shows every spec in its status, Blocked worked out, where each run stands and each spec's history, for anyone deciding what to look at next."
-spec_status: Unproven
+spec_status: Completed
 depends_on: [SPEC-tooling-000, SPEC-tooling-001]
-branch: skill-fraud-analytix-process
 ---
 
 ## Overview
@@ -372,5 +371,5 @@ tests/stats/test_build_stats.py        tests for FR-001 to FR-005, building test
 - **Rebased onto:** 2348df4
 - **Code:** 8d72bb9
 - **Started:** 2026-11-30 22:12 UTC
-- **Finished:** not yet
-- **Result:** not yet
+- **Finished:** 2026-11-30 22:13 UTC
+- **Result:** passed: 37 tests OK; the published page served with status 200, 12 specs at Completed, Unproven, In Progress, Ready, Blocked (worked out) and Planned, and an Unproven run read as underway from its branch

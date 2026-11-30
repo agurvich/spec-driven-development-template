@@ -3,9 +3,8 @@ type: Spec
 id: SPEC-tooling-000
 title: "What a spec is"
 description: "What a spec is, the seven statuses it moves through, what its file holds and who owns each rule, for every session that writes, builds or reads a spec."
-spec_status: Unproven
+spec_status: Completed
 depends_on: []
-branch: skill-fraud-analytix-process
 ---
 
 ## Overview
@@ -604,5 +603,5 @@ docs/specs/SPEC-tooling-00[0-5]-*.md   the tooling specs, 004 and 005 as Planned
 - **Rebased onto:** 2348df4
 - **Code:** 8d72bb9
 - **Started:** 2026-11-30 22:10 UTC
-- **Finished:** not yet
-- **Result:** not yet
+- **Finished:** 2026-11-30 22:12 UTC
+- **Result:** passed: spec-lint 0 file(s) failed, 0 warning(s); spec-lint-test 166 passed, 0 failed; docs-lint ok; docs-lint-test 266 passed, 0 failed
