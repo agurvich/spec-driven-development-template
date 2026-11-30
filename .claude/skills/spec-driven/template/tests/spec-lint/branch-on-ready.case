@@ -1,0 +1,41 @@
+@@@ expect exit=1
+@@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: has a `branch`, which only an In Progress or Unproven spec carries (spec_status is Ready).
+@@@ file docs/specs/SPEC-tooling-001-x.md
+---
+type: Spec
+id: SPEC-tooling-001
+title: X
+description: A spec.
+spec_status: Ready
+branch: build-x
+depends_on: []
+---
+
+## Overview
+
+prose
+
+## Scope
+
+### In Scope
+
+- DECISION: x
+
+### Out of Scope
+
+- x
+
+## Functional Requirements
+
+### FR-001: x
+
+#### Acceptance Criteria:
+
+- [ ] x
+
+## Implementation Phases
+
+### Phase 1: x
+
+- x
+

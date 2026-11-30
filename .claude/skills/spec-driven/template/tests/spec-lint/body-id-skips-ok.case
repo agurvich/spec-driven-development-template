@@ -1,0 +1,96 @@
+@@@ expect exit=0
+@@@ match ok    docs/specs/SPEC-tooling-001-x.md
+@@@ absent names SPEC-
+@@@ file docs/specs/SPEC-tooling-001-x.md
+---
+type: Spec
+id: SPEC-tooling-001
+title: X
+description: A spec.
+spec_status: Ready
+depends_on: []
+---
+
+## Overview
+
+Builds on SPEC-tooling-002 (docs/specs/SPEC-tooling-002-y.md) and the stub SPEC-tooling-003.
+Every docs/specs/SPEC-*.md and every SPEC-tooling-* is linted; a placeholder reads SPEC-XXX.
+<!-- SPEC-tooling-009 is named in a comment -->
+NOTSPEC-tooling-009 is not an id.
+
+## Scope
+
+### In Scope
+
+- DECISION: x
+
+### Out of Scope
+
+- x
+
+## Functional Requirements
+
+### FR-001: x
+
+#### Acceptance Criteria:
+
+- [ ] x
+
+## Implementation Phases
+
+### Phase 1: x
+
+- x
+
+```
+SPEC-tooling-009 and SPEC-001 in a fence
+```
+
+@@@ file docs/specs/SPEC-tooling-002-y.md
+---
+type: Spec
+id: SPEC-tooling-002
+title: X
+description: A spec.
+spec_status: Ready
+depends_on: []
+---
+
+## Overview
+
+prose
+
+## Scope
+
+### In Scope
+
+- DECISION: x
+
+### Out of Scope
+
+- x
+
+## Functional Requirements
+
+### FR-001: x
+
+#### Acceptance Criteria:
+
+- [ ] x
+
+## Implementation Phases
+
+### Phase 1: x
+
+- x
+
+@@@ file docs/specs/SPEC-tooling-003-z.md
+---
+type: Spec
+id: SPEC-tooling-003
+title: X
+description: A spec.
+spec_status: Planned
+depends_on: []
+---
+

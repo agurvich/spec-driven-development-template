@@ -1,0 +1,47 @@
+@@@ expect exit=0
+@@@ match 0 file(s) failed, 0 warning(s).
+@@@ file docs/specs/SPEC-tooling-001-x.md
+---
+type: Spec
+id: SPEC-tooling-001
+title: X
+description: A spec.
+spec_status: Ready
+depends_on: []
+---
+
+## Overview
+
+prose
+
+## Scope
+
+### In Scope
+
+- NEW FEATURE: x
+- FEATURE ENHANCEMENT: x
+- REMOVAL: x
+- DECISION: x
+- DECISION: x
+  continued on a second line
+* DECISION: a star bullet
+<!-- - an untagged bullet in a comment -->
+
+### Out of Scope
+
+- x
+
+## Functional Requirements
+
+### FR-001: x
+
+#### Acceptance Criteria:
+
+- [ ] x
+
+## Implementation Phases
+
+### Phase 1: x
+
+- x
+

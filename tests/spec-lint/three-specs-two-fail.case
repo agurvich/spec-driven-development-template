@@ -1,15 +1,15 @@
 @@@ expect exit=1
-@@@ match ok    docs/specs/SPEC-001-x.md
-@@@ match FAIL  docs/specs/SPEC-002-y.md: missing required section '## Scope'
-@@@ match FAIL  docs/specs/SPEC-003-z.md: contains banned header(s)
+@@@ match ok    docs/specs/SPEC-tooling-001-x.md
+@@@ match FAIL  docs/specs/SPEC-tooling-002-y.md: missing required section '## Scope'
+@@@ match FAIL  docs/specs/SPEC-tooling-003-z.md: contains banned header(s)
 @@@ match 2 file(s) failed
-@@@ file docs/specs/SPEC-001-x.md
+@@@ file docs/specs/SPEC-tooling-001-x.md
 ---
 type: Spec
-id: SPEC-001
+id: SPEC-tooling-001
 title: X
 description: A spec.
-spec_status: Draft
+spec_status: Ready
 depends_on: []
 ---
 
@@ -39,13 +39,13 @@ What it does.
 
 prose
 
-@@@ file docs/specs/SPEC-002-y.md
+@@@ file docs/specs/SPEC-tooling-002-y.md
 ---
 type: Spec
-id: SPEC-002
+id: SPEC-tooling-002
 title: X
 description: A spec.
-spec_status: Draft
+spec_status: Ready
 depends_on: []
 ---
 
@@ -61,13 +61,13 @@ prose
 
 prose
 
-@@@ file docs/specs/SPEC-003-z.md
+@@@ file docs/specs/SPEC-tooling-003-z.md
 ---
 type: Spec
-id: SPEC-003
+id: SPEC-tooling-003
 title: X
 description: A spec.
-spec_status: Draft
+spec_status: Ready
 depends_on: []
 ---
 

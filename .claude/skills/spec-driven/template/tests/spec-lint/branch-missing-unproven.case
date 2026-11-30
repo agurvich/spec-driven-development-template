@@ -1,0 +1,49 @@
+@@@ expect exit=1
+@@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: spec_status is Unproven but there is no `branch` naming its build branch.
+@@@ file docs/specs/SPEC-tooling-001-x.md
+---
+type: Spec
+id: SPEC-tooling-001
+title: X
+description: A spec.
+spec_status: Unproven
+depends_on: []
+---
+
+## Overview
+
+prose
+
+## Scope
+
+### In Scope
+
+- DECISION: x
+
+### Out of Scope
+
+- x
+
+## Functional Requirements
+
+### FR-001: x
+
+#### Acceptance Criteria:
+
+- [ ] x
+
+## Implementation Phases
+
+### Phase 1: x
+
+- x
+
+## Evidence
+
+- **Command:** not yet
+- **Rebased onto:** not yet
+- **Code:** not yet
+- **Started:** not yet
+- **Finished:** not yet
+- **Result:** not yet
+

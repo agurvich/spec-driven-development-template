@@ -1,13 +1,13 @@
 @@@ expect exit=0
-@@@ match ok    docs/specs/SPEC-002-a b.md
+@@@ match ok    docs/specs/SPEC-tooling-002-a b.md
 @@@ absent missing required section
-@@@ file docs/specs/SPEC-002-a b.md
+@@@ file docs/specs/SPEC-tooling-002-a b.md
 ---
 type: Spec
-id: SPEC-002
+id: SPEC-tooling-002
 title: X
 description: A spec.
-spec_status: Draft
+spec_status: Ready
 depends_on: []
 ---
 

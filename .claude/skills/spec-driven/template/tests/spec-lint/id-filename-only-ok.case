@@ -1,0 +1,40 @@
+@@@ expect exit=0
+@@@ match ok    docs/specs/SPEC-tooling-007.md
+@@@ file docs/specs/SPEC-tooling-007.md
+---
+type: Spec
+id: SPEC-tooling-007
+title: X
+description: A spec.
+spec_status: Ready
+depends_on: []
+---
+
+## Overview
+
+prose
+
+## Scope
+
+### In Scope
+
+- DECISION: x
+
+### Out of Scope
+
+- x
+
+## Functional Requirements
+
+### FR-001: x
+
+#### Acceptance Criteria:
+
+- [ ] x
+
+## Implementation Phases
+
+### Phase 1: x
+
+- x
+

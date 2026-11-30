@@ -1,13 +1,13 @@
 @@@ expect exit=1
-@@@ match FAIL  docs/specs/SPEC-x.md: the filename has no SPEC-<number> prefix
+@@@ match FAIL  docs/specs/SPEC-x.md: the filename has no SPEC-<system>-NNN (system one of: tooling; three digits) prefix
 @@@ absent ok    docs/specs/SPEC-x.md
 @@@ file docs/specs/SPEC-x.md
 ---
 type: Spec
-id: SPEC-001
+id: SPEC-tooling-001
 title: X
 description: A spec.
-spec_status: Draft
+spec_status: Ready
 depends_on: []
 ---
 

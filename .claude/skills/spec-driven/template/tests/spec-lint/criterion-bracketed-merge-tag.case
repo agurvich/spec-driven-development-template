@@ -1,0 +1,40 @@
+@@@ expect exit=1
+@@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: line 30: the criterion opens with [Completed merge]; the one merge a criterion may name is (Ready merge).
+@@@ file docs/specs/SPEC-tooling-001-x.md
+---
+type: Spec
+id: SPEC-tooling-001
+title: X
+description: A spec.
+spec_status: Ready
+depends_on: []
+---
+
+## Overview
+
+prose
+
+## Scope
+
+### In Scope
+
+- DECISION: x
+
+### Out of Scope
+
+- x
+
+## Functional Requirements
+
+### FR-001: x
+
+#### Acceptance Criteria:
+
+- [x] [Completed merge] x
+
+## Implementation Phases
+
+### Phase 1: x
+
+- x
+

@@ -1,0 +1,17 @@
+@@@ expect exit=1
+@@@ match FAIL  docs/specs/SPEC-tooling-001-x.md: line 10: the spec is Planned, so it is a frontmatter-only stub, but it has a body.
+@@@ absent missing required section
+@@@ file docs/specs/SPEC-tooling-001-x.md
+---
+type: Spec
+id: SPEC-tooling-001
+title: X
+description: A spec.
+spec_status: Planned
+depends_on: []
+---
+
+## Overview
+
+prose
+

@@ -1,0 +1,52 @@
+@@@ expect exit=0
+@@@ match 0 file(s) failed, 0 warning(s).
+@@@ file docs/specs/SPEC-tooling-001-x.md
+---
+type: Spec
+id: SPEC-tooling-001
+title: X
+description: A spec.
+spec_status: Planned
+depends_on: []
+---
+
+
+
+@@@ file docs/specs/SPEC-tooling-002-y.md
+---
+type: Spec
+id: SPEC-tooling-002
+title: X
+description: A spec.
+spec_status: Ready
+depends_on: [SPEC-tooling-001]
+---
+
+## Overview
+
+Builds on SPEC-tooling-001.
+
+## Scope
+
+### In Scope
+
+- DECISION: x
+
+### Out of Scope
+
+- x
+
+## Functional Requirements
+
+### FR-001: x
+
+#### Acceptance Criteria:
+
+- [ ] x
+
+## Implementation Phases
+
+### Phase 1: x
+
+- x
+

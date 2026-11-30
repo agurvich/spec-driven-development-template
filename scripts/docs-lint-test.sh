@@ -219,7 +219,7 @@ fi
 # moves with every case added — and `tests/docs-lint/` counted against this number says what the
 # headroom is today. Adding cases never fails here, which is why the floor goes stale: a change
 # that adds a family re-derives it, to two below the count.
-CASES_MIN=255
+CASES_MIN=264
 if { [ -z "${DOCS_LINT_TEST_CASES:-}" ] || [ -n "${DOCS_LINT_TEST_FLOOR:-}" ]; } && [ -z "$FILTER" ] && [ "$pass" -lt "$CASES_MIN" ]; then
   echo "docs-lint-test: only $pass cases ran, against a floor of $CASES_MIN. The corpus has"
   echo "shrunk or gone missing — a run over nothing exits 0 and looks exactly like a healthy"
