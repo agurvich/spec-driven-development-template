@@ -1,0 +1,538 @@
+{
+  "read_at": "2026-11-30T22:14:18+00:00",
+  "commit": "be95ff8",
+  "repo": {
+    "source": "spec frontmatter in docs/specs, read after spec-lint passed, and git history",
+    "read_at": "2026-11-30T22:14:18+00:00",
+    "commits": 69,
+    "spec_count": 12,
+    "completed_count": 5,
+    "specs": [
+      {
+        "id": "SPEC-shop-000",
+        "system": "shop",
+        "title": "What the shop holds",
+        "status": "Completed",
+        "written": "Completed",
+        "depends_on": [],
+        "waits_on": [],
+        "branch": null,
+        "run": null,
+        "arc": null,
+        "arc_order": null,
+        "path": "docs/specs/SPEC-shop-000-what-the-shop-holds.md",
+        "history": [
+          {
+            "status": "Completed",
+            "start": "2026-11-30T22:14:17+00:00",
+            "end": null,
+            "commit": "be95ff8"
+          }
+        ]
+      },
+      {
+        "id": "SPEC-shop-001",
+        "system": "shop",
+        "title": "Checkout",
+        "status": "Unproven",
+        "written": "Unproven",
+        "depends_on": [
+          "SPEC-shop-000"
+        ],
+        "waits_on": [],
+        "branch": "example/shop-001-checkout",
+        "run": {
+          "state": "underway",
+          "reason": null,
+          "started": "2026-11-28T09:30:00+00:00",
+          "finished": null,
+          "main_moved": 0
+        },
+        "arc": null,
+        "arc_order": null,
+        "path": "docs/specs/SPEC-shop-001-checkout.md",
+        "history": [
+          {
+            "status": "Unproven",
+            "start": "2026-11-30T22:14:17+00:00",
+            "end": null,
+            "commit": "be95ff8"
+          }
+        ]
+      },
+      {
+        "id": "SPEC-shop-002",
+        "system": "shop",
+        "title": "Refunds",
+        "status": "Planned",
+        "written": "Planned",
+        "depends_on": [
+          "SPEC-shop-001"
+        ],
+        "waits_on": [],
+        "branch": null,
+        "run": null,
+        "arc": null,
+        "arc_order": null,
+        "path": "docs/specs/SPEC-shop-002-refunds.md",
+        "history": [
+          {
+            "status": "Planned",
+            "start": "2026-11-30T22:14:17+00:00",
+            "end": null,
+            "commit": "be95ff8"
+          }
+        ]
+      },
+      {
+        "id": "SPEC-tooling-000",
+        "system": "tooling",
+        "title": "What a spec is",
+        "status": "Completed",
+        "written": "Completed",
+        "depends_on": [],
+        "waits_on": [],
+        "branch": null,
+        "run": null,
+        "arc": null,
+        "arc_order": null,
+        "path": "docs/specs/SPEC-tooling-000-what-a-spec-is.md",
+        "history": [
+          {
+            "status": "Unproven",
+            "start": "2026-11-30T21:26:23+00:00",
+            "end": "2026-11-30T22:14:15+00:00",
+            "commit": "3b0c28d"
+          },
+          {
+            "status": "Completed",
+            "start": "2026-11-30T22:14:15+00:00",
+            "end": null,
+            "commit": "be95ff8"
+          }
+        ]
+      },
+      {
+        "id": "SPEC-tooling-001",
+        "system": "tooling",
+        "title": "System stats page",
+        "status": "Completed",
+        "written": "Completed",
+        "depends_on": [
+          "SPEC-tooling-000"
+        ],
+        "waits_on": [],
+        "branch": null,
+        "run": null,
+        "arc": null,
+        "arc_order": null,
+        "path": "docs/specs/SPEC-tooling-001-system-stats.md",
+        "history": [
+          {
+            "status": "Unproven",
+            "start": "2026-11-30T21:26:23+00:00",
+            "end": "2026-11-30T22:14:15+00:00",
+            "commit": "3b0c28d"
+          },
+          {
+            "status": "Completed",
+            "start": "2026-11-30T22:14:15+00:00",
+            "end": null,
+            "commit": "be95ff8"
+          }
+        ]
+      },
+      {
+        "id": "SPEC-tooling-002",
+        "system": "tooling",
+        "title": "The stats page shows every status",
+        "status": "Completed",
+        "written": "Completed",
+        "depends_on": [
+          "SPEC-tooling-000",
+          "SPEC-tooling-001"
+        ],
+        "waits_on": [],
+        "branch": null,
+        "run": null,
+        "arc": null,
+        "arc_order": null,
+        "path": "docs/specs/SPEC-tooling-002-the-stats-page-shows-every-status.md",
+        "history": [
+          {
+            "status": "Unproven",
+            "start": "2026-11-30T21:26:23+00:00",
+            "end": "2026-11-30T22:14:15+00:00",
+            "commit": "3b0c28d"
+          },
+          {
+            "status": "Completed",
+            "start": "2026-11-30T22:14:15+00:00",
+            "end": null,
+            "commit": "be95ff8"
+          }
+        ]
+      },
+      {
+        "id": "SPEC-tooling-003",
+        "system": "tooling",
+        "title": "What evidence sessions do",
+        "status": "Completed",
+        "written": "Completed",
+        "depends_on": [
+          "SPEC-tooling-000"
+        ],
+        "waits_on": [],
+        "branch": null,
+        "run": null,
+        "arc": null,
+        "arc_order": null,
+        "path": "docs/specs/SPEC-tooling-003-what-evidence-sessions-do.md",
+        "history": [
+          {
+            "status": "Unproven",
+            "start": "2026-11-30T21:26:23+00:00",
+            "end": "2026-11-30T22:14:15+00:00",
+            "commit": "3b0c28d"
+          },
+          {
+            "status": "Completed",
+            "start": "2026-11-30T22:14:15+00:00",
+            "end": null,
+            "commit": "be95ff8"
+          }
+        ]
+      },
+      {
+        "id": "SPEC-tooling-004",
+        "system": "tooling",
+        "title": "docs-lint and its test",
+        "status": "Planned",
+        "written": "Planned",
+        "depends_on": [
+          "SPEC-tooling-000"
+        ],
+        "waits_on": [],
+        "branch": null,
+        "run": null,
+        "arc": null,
+        "arc_order": null,
+        "path": "docs/specs/SPEC-tooling-004-docs-lint-and-its-test.md",
+        "history": [
+          {
+            "status": "Planned",
+            "start": "2026-11-30T21:26:48+00:00",
+            "end": null,
+            "commit": "7425a12"
+          }
+        ]
+      },
+      {
+        "id": "SPEC-tooling-005",
+        "system": "tooling",
+        "title": "How agents work side by side",
+        "status": "Planned",
+        "written": "Planned",
+        "depends_on": [
+          "SPEC-tooling-000"
+        ],
+        "waits_on": [],
+        "branch": null,
+        "run": null,
+        "arc": null,
+        "arc_order": null,
+        "path": "docs/specs/SPEC-tooling-005-how-agents-work-side-by-side.md",
+        "history": [
+          {
+            "status": "Planned",
+            "start": "2026-11-30T21:26:48+00:00",
+            "end": null,
+            "commit": "7425a12"
+          }
+        ]
+      },
+      {
+        "id": "SPEC-web-001",
+        "system": "web",
+        "title": "Product page",
+        "status": "In Progress",
+        "written": "In Progress",
+        "depends_on": [
+          "SPEC-shop-000"
+        ],
+        "waits_on": [],
+        "branch": "example/web-001-product-page",
+        "run": null,
+        "arc": null,
+        "arc_order": null,
+        "path": "docs/specs/SPEC-web-001-product-page.md",
+        "history": [
+          {
+            "status": "In Progress",
+            "start": "2026-11-30T22:14:17+00:00",
+            "end": null,
+            "commit": "be95ff8"
+          }
+        ]
+      },
+      {
+        "id": "SPEC-web-002",
+        "system": "web",
+        "title": "Cart page",
+        "status": "Blocked",
+        "written": "Ready",
+        "depends_on": [
+          "SPEC-shop-001",
+          "SPEC-web-001"
+        ],
+        "waits_on": [
+          "SPEC-shop-001",
+          "SPEC-web-001"
+        ],
+        "branch": null,
+        "run": null,
+        "arc": null,
+        "arc_order": null,
+        "path": "docs/specs/SPEC-web-002-cart-page.md",
+        "history": [
+          {
+            "status": "Blocked",
+            "start": "2026-11-30T22:14:17+00:00",
+            "end": null,
+            "commit": "be95ff8"
+          }
+        ]
+      },
+      {
+        "id": "SPEC-web-003",
+        "system": "web",
+        "title": "Search",
+        "status": "Ready",
+        "written": "Ready",
+        "depends_on": [
+          "SPEC-shop-000"
+        ],
+        "waits_on": [],
+        "branch": null,
+        "run": null,
+        "arc": null,
+        "arc_order": null,
+        "path": "docs/specs/SPEC-web-003-search.md",
+        "history": [
+          {
+            "status": "Ready",
+            "start": "2026-11-30T22:14:17+00:00",
+            "end": null,
+            "commit": "be95ff8"
+          }
+        ]
+      }
+    ],
+    "systems": [
+      "shop",
+      "tooling",
+      "web"
+    ],
+    "status_counts": {
+      "shop": {
+        "Completed": 1,
+        "Unproven": 1,
+        "Planned": 1
+      },
+      "tooling": {
+        "Completed": 4,
+        "Planned": 2
+      },
+      "web": {
+        "In Progress": 1,
+        "Blocked": 1,
+        "Ready": 1
+      }
+    },
+    "completed_counts": {
+      "shop": [
+        1,
+        3
+      ],
+      "tooling": [
+        4,
+        6
+      ],
+      "web": [
+        0,
+        3
+      ]
+    },
+    "timeline": {
+      "start": "2026-11-30T21:26:23+00:00",
+      "end": "2026-11-30T22:14:17+00:00"
+    },
+    "heatmap": {
+      "first_day": "2026-06-23",
+      "last_day": "2026-11-30",
+      "days": {
+        "2026-06-23": 2,
+        "2026-06-24": 2,
+        "2026-06-25": 0,
+        "2026-06-26": 0,
+        "2026-06-27": 0,
+        "2026-06-28": 0,
+        "2026-06-29": 0,
+        "2026-06-30": 0,
+        "2026-07-01": 0,
+        "2026-07-02": 0,
+        "2026-07-03": 0,
+        "2026-07-04": 0,
+        "2026-07-05": 0,
+        "2026-07-06": 0,
+        "2026-07-07": 0,
+        "2026-07-08": 0,
+        "2026-07-09": 1,
+        "2026-07-10": 0,
+        "2026-07-11": 0,
+        "2026-07-12": 0,
+        "2026-07-13": 0,
+        "2026-07-14": 0,
+        "2026-07-15": 0,
+        "2026-07-16": 0,
+        "2026-07-17": 0,
+        "2026-07-18": 0,
+        "2026-07-19": 0,
+        "2026-07-20": 0,
+        "2026-07-21": 0,
+        "2026-07-22": 0,
+        "2026-07-23": 0,
+        "2026-07-24": 0,
+        "2026-07-25": 0,
+        "2026-07-26": 0,
+        "2026-07-27": 0,
+        "2026-07-28": 0,
+        "2026-07-29": 0,
+        "2026-07-30": 0,
+        "2026-07-31": 0,
+        "2026-08-01": 0,
+        "2026-08-02": 0,
+        "2026-08-03": 0,
+        "2026-08-04": 0,
+        "2026-08-05": 1,
+        "2026-08-06": 0,
+        "2026-08-07": 0,
+        "2026-08-08": 0,
+        "2026-08-09": 1,
+        "2026-08-10": 0,
+        "2026-08-11": 0,
+        "2026-08-12": 0,
+        "2026-08-13": 0,
+        "2026-08-14": 0,
+        "2026-08-15": 0,
+        "2026-08-16": 0,
+        "2026-08-17": 0,
+        "2026-08-18": 0,
+        "2026-08-19": 0,
+        "2026-08-20": 0,
+        "2026-08-21": 0,
+        "2026-08-22": 0,
+        "2026-08-23": 2,
+        "2026-08-24": 0,
+        "2026-08-25": 0,
+        "2026-08-26": 0,
+        "2026-08-27": 0,
+        "2026-08-28": 0,
+        "2026-08-29": 0,
+        "2026-08-30": 1,
+        "2026-08-31": 4,
+        "2026-09-01": 1,
+        "2026-09-02": 3,
+        "2026-09-03": 0,
+        "2026-09-04": 0,
+        "2026-09-05": 3,
+        "2026-09-06": 2,
+        "2026-09-07": 3,
+        "2026-09-08": 3,
+        "2026-09-09": 0,
+        "2026-09-10": 0,
+        "2026-09-11": 0,
+        "2026-09-12": 0,
+        "2026-09-13": 0,
+        "2026-09-14": 0,
+        "2026-09-15": 0,
+        "2026-09-16": 0,
+        "2026-09-17": 0,
+        "2026-09-18": 0,
+        "2026-09-19": 0,
+        "2026-09-20": 0,
+        "2026-09-21": 0,
+        "2026-09-22": 0,
+        "2026-09-23": 0,
+        "2026-09-24": 0,
+        "2026-09-25": 0,
+        "2026-09-26": 0,
+        "2026-09-27": 0,
+        "2026-09-28": 0,
+        "2026-09-29": 0,
+        "2026-09-30": 0,
+        "2026-10-01": 0,
+        "2026-10-02": 0,
+        "2026-10-03": 0,
+        "2026-10-04": 0,
+        "2026-10-05": 0,
+        "2026-10-06": 0,
+        "2026-10-07": 0,
+        "2026-10-08": 0,
+        "2026-10-09": 0,
+        "2026-10-10": 0,
+        "2026-10-11": 0,
+        "2026-10-12": 0,
+        "2026-10-13": 0,
+        "2026-10-14": 0,
+        "2026-10-15": 0,
+        "2026-10-16": 0,
+        "2026-10-17": 0,
+        "2026-10-18": 0,
+        "2026-10-19": 0,
+        "2026-10-20": 0,
+        "2026-10-21": 0,
+        "2026-10-22": 0,
+        "2026-10-23": 0,
+        "2026-10-24": 0,
+        "2026-10-25": 0,
+        "2026-10-26": 0,
+        "2026-10-27": 0,
+        "2026-10-28": 0,
+        "2026-10-29": 0,
+        "2026-10-30": 0,
+        "2026-10-31": 1,
+        "2026-11-01": 0,
+        "2026-11-02": 0,
+        "2026-11-03": 1,
+        "2026-11-04": 3,
+        "2026-11-05": 0,
+        "2026-11-06": 0,
+        "2026-11-07": 1,
+        "2026-11-08": 0,
+        "2026-11-09": 2,
+        "2026-11-10": 3,
+        "2026-11-11": 0,
+        "2026-11-12": 0,
+        "2026-11-13": 0,
+        "2026-11-14": 0,
+        "2026-11-15": 0,
+        "2026-11-16": 0,
+        "2026-11-17": 0,
+        "2026-11-18": 0,
+        "2026-11-19": 0,
+        "2026-11-20": 0,
+        "2026-11-21": 0,
+        "2026-11-22": 0,
+        "2026-11-23": 0,
+        "2026-11-24": 0,
+        "2026-11-25": 0,
+        "2026-11-26": 0,
+        "2026-11-27": 1,
+        "2026-11-28": 0,
+        "2026-11-29": 1,
+        "2026-11-30": 27
+      }
+    }
+  }
+}
