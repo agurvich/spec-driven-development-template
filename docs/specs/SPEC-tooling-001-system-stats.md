@@ -202,6 +202,8 @@ command in the workflow, and deploying nothing keeps `main` green until the repo
       `python3 scripts/stats/build_stats.py`, and its deploy job carries
       `if: vars.STATS_PAGES == 'on'`.
 - [ ] The stats test workflow runs `python3 -m unittest discover -s tests/stats` on pull requests.
+- [ ] The Pages workflow's header comment names the hand route: the command's output folder alone,
+      with `.nojekyll`, pushed as a `gh-pages` branch.
 - [ ] The workflow's build steps, run by hand on a clean full clone, produce the page and exit 0.
 - [ ] `sh scripts/spec-lint.sh` and the tests in `tests/stats/` pass, and the command, run on the
       build branch rebased onto `main`, exits 0 and writes the page.

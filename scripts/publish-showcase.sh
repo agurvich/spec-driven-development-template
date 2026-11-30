@@ -9,15 +9,22 @@
 # `python3 scripts/stats/build_stats.py --out <dir>`, then push <dir> to a gh-pages branch.
 #
 # Usage: sh scripts/publish-showcase.sh REMOTE     (the remote is named every time, never assumed)
-# Run it from the commit you mean to publish; the page names that commit. Pages must be set to
-# serve the gh-pages branch from its root.
+# It publishes HEAD, and refuses a HEAD the remote does not have, so the page never names a commit
+# nobody else can open. Pages must be set to serve the gh-pages branch from its root. The push is to
+# gh-pages alone, from a scratch repository: it touches no PR and no source branch, so it takes no
+# PR-queue ticket (scripts/pr-queue/PROTOCOL.md), and the queue's pre-push hook does not see it.
 
 set -eu
 
 [ $# -eq 1 ] || { echo "usage: sh scripts/publish-showcase.sh REMOTE" >&2; exit 2; }
 REMOTE=$1
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-git -C "$ROOT" remote get-url "$REMOTE" > /dev/null || { echo "publish-showcase: no remote named $REMOTE" >&2; exit 2; }
+URL=$(git -C "$ROOT" remote get-url --push "$REMOTE") || { echo "publish-showcase: no remote named $REMOTE" >&2; exit 2; }
+git -C "$ROOT" fetch --quiet "$REMOTE"
+if [ -z "$(git -C "$ROOT" branch -r --contains HEAD --list "$REMOTE/*")" ]; then
+  echo "publish-showcase: HEAD $(git -C "$ROOT" rev-parse --short HEAD) is on no branch of $REMOTE; push it first" >&2
+  exit 1
+fi
 
 SCRATCH=$(mktemp -d "${TMPDIR:-/tmp}/publish-showcase.XXXXXX")
 status=0
@@ -34,7 +41,7 @@ status=0
     commit --quiet -m "The stats page, built from $head by scripts/publish-showcase.sh"
   # One commit, replacing whatever gh-pages held: the page is a build output with no history
   # worth keeping, and the source commit it names is the record.
-  git -C "$P" push --quiet --force "$(git -C "$ROOT" remote get-url "$REMOTE")" HEAD:refs/heads/gh-pages
+  git -C "$P" push --quiet --force "$URL" HEAD:refs/heads/gh-pages
   echo "publish-showcase: pushed the page built from $head to $REMOTE gh-pages"
 ) || status=$?
 rm -rf "$SCRATCH"

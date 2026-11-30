@@ -5,6 +5,9 @@
 # STATS_PAGES to `on` (Settings > Secrets and variables > Actions > Variables) after choosing
 # "GitHub Actions" as the Pages source. Until then the page is still built, so a spec-lint
 # failure or a broken script shows here, and nothing deploys, so main stays green.
+#
+# Without Actions, publish the same page by hand: run the command with --out <dir>, then push <dir>
+# alone, with an empty .nojekyll, as the only content of a gh-pages branch that Pages serves.
 
 name: Stats Pages
 
