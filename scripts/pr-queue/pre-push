@@ -259,7 +259,7 @@ $mine
       $Q/queue.sh ticket  SPEC-XXX
       $Q/queue.sh turn    SPEC-XXX     # poll until it exits 0 (Monitor, not sleep)
       $Q/queue.sh acquire SPEC-XXX     # from your worktree, on the branch you are pushing
-      ... push, open the PR, watch it to green, merge, confirm main green ...
+      ... push, open the PR, watch it to green, the orchestrator merges, confirm main green ...
       $Q/queue.sh release SPEC-XXX     # on every exit path, including failure
 
   Protocol: $Q/PROTOCOL.md

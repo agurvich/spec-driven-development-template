@@ -1,5 +1,7 @@
 # Operational traps that only bite in CI / on deploy
 
+*Owner: SPEC-tooling-000.*
+
 
 These pass locally and fail later — check them as part of the work, not as an afterthought. Keep this
 list project-specific; seed it the first time a trap bites and never again.

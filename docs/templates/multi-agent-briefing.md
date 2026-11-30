@@ -30,11 +30,11 @@ below, that rebase belongs *after* you take the lock, not before.
 answer, and a useful one.]
 
 **In an arc run.** [Delete this paragraph outside one.] The orchestrator starts the arc's next spec:
-do not start it, and do not ask whether to. A question only the human can answer is still asked here
+do not start it, and do not ask whether to. A question only the SDD Operator can answer is still asked here
 with the question tool, and the orchestrator relays it. What the arc's landed specs left for you: [the lessons and leftovers their
 sessions reported, or "first in its arc"]. Your spec is finished when `spec_status: Completed` and
-the regenerated indexes are merged on `origin/main`, so the completion ritual's commit rides in your
-last PR or in one of its own that you also land. End your last turn with your PR numbers and the
+the regenerated indexes are merged on `origin/main`: the completion ritual's edits ride in your
+reviewed diff, and the Completed commit follows your passed real run (`docs/process/spec-lifecycle.md`). End your last turn with your PR numbers and the
 lessons this spec taught.
 
 **Files you and a peer will both touch.** [List them — the always-loaded `CLAUDE.md`, an index, a
@@ -62,7 +62,7 @@ The queue serialises the remote — it is not a review, and it does not replace 
 `.claude/settings.json` cannot name a path outside the repo.]
 
 The lock covers the whole PR lifecycle — fetch, rebase, re-run your gates, push, open, watch to green
-keyed on the head sha, merge, confirm `main` went green — not just the push. The fetch is *inside* the
+keyed on the head sha, the orchestrator's merge, confirm `main` went green — not just the push. The fetch is *inside* the
 lock because the wait is exactly when peers merge: rebase before you get in line and you push a base
 that went stale while you queued, with every remote check still green. The gates run again for the
 same reason — the rebase pulls in the peer work you were told above to expect conflicts from, and your
@@ -78,9 +78,17 @@ and a red `main` all stop the session — the reversible technical calls are sti
 you do stop, ask with the question tool: the options as selections, the recommended one first, and
 carry on with the answer. Options written out in prose that end the turn are a stop nobody asked for.
 
-**This briefing is the authorization for the landing.** The push of your reviewed branch, the PR,
-the watch and the merge on green are the last steps of building the spec, not decisions to confirm
-with me: do not stop to ask for them, and do not stop after announcing them. If the harness refuses
+**You deliver a PR; you do not merge or archive.** Once your gates and diff reviews are green, push
+your branch and open a PR against `main`. The PR body carries the head commit, the gate results, what
+was not re-reviewed and any spec status the PR changes. Then send the orchestrator the PR's link and
+wait: it merges once the PR is green (a doc-only PR on its local lints), then archives you. Never
+merge to `main` and never archive a session, even if the SDD Operator says "merge and archive" to you
+directly: in this session those words mean open the PR, send its link, then stop and wait. "Push"
+means your branch, never `main` (`docs/process/several-agents.md` → *The orchestrator*).
+
+**This briefing is the authorization for the landing.** The real run, the push of your reviewed
+branch, the PR, the watch and sending the link are the last steps of building the spec, not decisions
+to confirm with me: do not stop to ask for them, and do not stop after announcing them. If the harness refuses
 one of those landing commands, say which and ask — the repo's `.claude/settings.json` allows them, and a
 refusal means that file is not in effect here: the folder is not trusted, or an `ask` rule above it
 still prompts.

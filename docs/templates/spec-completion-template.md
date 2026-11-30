@@ -23,4 +23,6 @@ changes, moved files). Skip if nothing prior was touched.
 ## Verification
 
 One or two lines: what was checked locally (lint/test/build) and what was deferred to deploy/manual
-(and why).
+(and why). Name the real run (`docs/process/spec-lifecycle.md` → *The real run*): the
+command, the commit it ran, how many invocations, and what it found. The real run is never deferred;
+its record is the spec's Evidence section.
