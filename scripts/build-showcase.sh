@@ -50,14 +50,15 @@ status=0
   git add -A
   git -c user.name=showcase -c user.email=showcase@example.invalid commit --quiet -m "showcase: the example specs"
   main=$(git rev-parse --short HEAD)
-  here=$(git rev-parse --abbrev-ref HEAD)
+  # The commit, not a branch name: a CI checkout is a detached HEAD, where a name reads "HEAD".
+  here=$(git rev-parse HEAD)
   (cd "$ROOT/examples/branches" && find . -name '*.md' -type f) | while IFS= read -r f; do
     branch=$(dirname "${f#./}")
     git checkout --quiet "$branch" 2>/dev/null || git checkout --quiet -b "$branch" "$here"
     sed "s/SHOWCASE_MAIN/$main/g" "$ROOT/examples/branches/${f#./}" > "docs/specs/$(basename "$f")"
     git add -A
     git -c user.name=showcase -c user.email=showcase@example.invalid commit --quiet -m "showcase: $branch"
-    git checkout --quiet "$here"
+    git checkout --quiet --detach "$here"
   done
   python3 scripts/stats/build_stats.py --out "$OUT"
 ) || status=$?
