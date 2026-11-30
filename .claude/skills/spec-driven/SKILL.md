@@ -3,17 +3,21 @@ name: spec-driven
 description: >-
   Spec-driven development workflow with guardrails. Use when (a) setting up / bootstrapping a repo for
   spec-driven work, (b) authoring or refining a spec, (c) starting to build a spec, (d) completing a
-  spec, or (e) running several agent sessions against one repo at once. Provides a template repo layout (CLAUDE.md, layered docs/, spec + completion templates), a
+  spec, (e) running several agent sessions against one repo at once, (f) running as the orchestrator
+  of a project, or (g) running an evidence session before a spec is written. Provides a template repo layout (CLAUDE.md, layered docs/, spec + completion templates), a
   POSIX spec-lint (CI) and docs-lint (a local pre-push gate, deliberately not CI), plus a CI workflow
   + PR template. Enforces: specs are fully specified before build
   (no Open Questions), spec/plan/diff each pass a blocking fresh-context review gate, the diff review
   gates the push rather than the merge, builds run off a reviewed plan straight to completion (no
-  per-phase checkpoints), every PR is watched and merged on green, main is always watched, and the
+  per-phase checkpoints), seven spec statuses set by status merges, a real run before a spec's code
+  merges, only the orchestrator merges when several sessions run (a lone session merges its own PR
+  on green), the SDD Operator alone makes the decisions it owns, main is always watched, and the
   always-loaded tier stays lean (budget + a register of one file per decision, its fences in a generated index).
   Triggers on phrases like "set up
   spec-driven", "scaffold the docs structure", "write a spec", "start SPEC-XXX", "build this spec",
   "complete the spec / run the completion ritual", "run several agents at once", "build the X
-  arc", "which agent should review this".
+  arc", "which agent should review this", "run as orchestrator", "onboard this project",
+  "run an evidence session".
 ---
 
 # Spec-Driven Development
@@ -49,10 +53,16 @@ When a repo has no spec-driven docs yet:
    mirror of `template/`, `scripts/sync-from-skill.sh` regenerates it, and edits belong in `template/`
    followed by a sync. Steps 3 and 6 below would fill in the mirror and delete `ci.yml.example`, which
    must survive there.
-2. `chmod +x scripts/spec-lint.sh scripts/spec-lint-test.sh scripts/docs-lint.sh scripts/docs-lint-test.sh scripts/gen-index.sh scripts/pr-queue-test.sh scripts/pr-queue/queue.sh scripts/pr-queue/pre-push scripts/pr-queue/install.sh scripts/pr-queue/install-test.sh`.
+2. `chmod +x scripts/stats/build_stats.py scripts/spec-lint.sh scripts/spec-lint-test.sh scripts/docs-lint.sh scripts/docs-lint-test.sh scripts/gen-index.sh scripts/pr-queue-test.sh scripts/pr-queue/queue.sh scripts/pr-queue/pre-push scripts/pr-queue/install.sh scripts/pr-queue/install-test.sh`.
 3. Fill in the placeholders in `CLAUDE.md` (Project Overview, Layout, Tech Stack, Code Conventions,
    Common Commands) from what the repo actually is — detect the language/build/test/lint tooling from
    the manifest (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, …) rather than guessing.
+   **Ask the SDD Operator for the project's systems** — the closed list a spec id names
+   (`SPEC-<system>-NNN`) — and write each as a row in `docs/process/authoring-a-spec.md`'s system table
+   and a word in `SYSTEMS` at the top of `scripts/spec-lint.sh`. `tooling` ships, with the four
+   tooling specs that own the method (`docs/specs/SPEC-tooling-*`) and the Planned stubs for the two
+   not yet written; keep them, since every rule in `docs/process/` names its owner among them
+   (`docs/process/ownership.md`).
 4. Seed `docs/architecture.md` from any existing design notes the repo already has; otherwise leave the
    sectioned stub.
 5. Wire `spec-lint` into CI (add a step to the repo's workflow, or keep the standalone `spec-lint.yml`
@@ -76,7 +86,10 @@ When a repo has no spec-driven docs yet:
    passes cleanly on a fresh scaffold — docs-lint only until the shipped rulebooks' `stale_after`
    date, after which it fails them until their sources are re-read: `docs/process/knowledge-layout.md`
    → *Rulebooks*). Then run `sh scripts/spec-lint-test.sh`, `sh scripts/docs-lint-test.sh`,
-   `sh scripts/pr-queue-test.sh` and `sh scripts/pr-queue/install-test.sh`. The two doc-linter
+   `sh scripts/pr-queue-test.sh`, `sh scripts/pr-queue/install-test.sh` and
+   `python3 -m unittest discover -s tests/stats` (the stats page, `scripts/stats/build_stats.py`;
+   Python 3 standard library only, the scaffold's one non-`sh` dependency). The stats page publishes
+   to GitHub Pages only once the repository variable `STATS_PAGES` is `on`; enable Pages first. The two doc-linter
    corpora hold a case floor and fail when the fixtures did not arrive; for the two queue corpora
    **check the case COUNTS, not the exit status** — each reports "N passed", and an N of 0 there
    exits 0 exactly like a healthy one.
@@ -153,6 +166,8 @@ site was found only after three review frames. A pointer cannot drift from what 
 | Job | Read |
 |---|---|
 | Author or refine a spec | `docs/process/authoring-a-spec.md` |
+| What the SDD Operator decides, who owns each rule, which document wins | `docs/process/ownership.md` |
+| An evidence session | `docs/process/authoring-a-spec.md` → *What an evidence session does* |
 | Build a spec, start to finish | `docs/process/session-rhythm.md` |
 | Any review gate — spec, plan, grouping, diff | `docs/process/reviewer-contract.md` |
 | Watch PRs, watch `main` | `docs/process/session-rhythm.md` → *Landing the spec* |
@@ -160,7 +175,8 @@ site was found only after three review frames. A pointer cannot drift from what 
 | Several sessions on one repo | `docs/process/several-agents.md`, then `scripts/pr-queue/PROTOCOL.md` |
 | Build a whole arc | `docs/process/several-agents.md` → *Running an arc through* |
 | Which agent does which job | `docs/process/agent-roles.md` |
-| What a spec's status means | `docs/process/spec-lifecycle.md` |
+| What a spec's status means, the status merge, the real run | `docs/process/spec-lifecycle.md` |
+| Run as orchestrator | §7 below, then `docs/process/several-agents.md` → *The orchestrator* |
 
 In a scaffolded repo those files are present and its `CLAUDE.md` already imports the router and the
 session rhythm, so both are in context at launch. **If they are not there, the repo has not been
@@ -174,8 +190,10 @@ things that are true of operating this skill rather than of the method.
 
 Write from `docs/templates/spec-template.md` (before scaffolding, this skill's
 `template/docs/templates/spec-template.md`), then follow `docs/process/authoring-a-spec.md` — it carries
-what makes a spec buildable, the 3–6 FR aim and the split above 8, and the reviewer gate that stands
-between Draft and Draft-ready. Fill in its frontmatter (`docs/process/knowledge-layout.md`), run
+what makes a spec buildable, the 3–6 FR aim and the split the SDD Operator decides above 8, and the
+three steps between Draft and Ready: the reviewer gate, then the voice pass, then the SDD Operator,
+whose call Ready is. A spec is written on its own spec branch, and its Draft fails `spec-lint`
+there until the SDD Operator calls it ready. Fill in its frontmatter (`docs/process/knowledge-layout.md`), run
 `sh scripts/gen-index.sh` — the spec index is generated, never edited — and `sh scripts/spec-lint.sh`
 before handing off.
 
@@ -186,8 +204,12 @@ over nothing.
 
 ## 2. Build a spec (plan-gated)
 
-Only when told to build — a Draft spec sitting in the repo is not a signal to start. Being told to
-build an arc is being told to build each of its specs in `arc_order` (§5).
+Only on the SDD Operator's go-ahead — a Ready spec sitting in the repo is not a signal to start, and
+one whose `depends_on` names a spec not yet Completed is Blocked. Being told to build an arc is the
+go-ahead for each of its specs in `arc_order` (§5). A build runs in its own session, never a subagent.
+It sets In Progress on `main` by a status merge, not in the build branch's first commit; once its
+diff reviews pass it sets Unproven, rebases, and runs the spec's real run; its code merges only once
+that run has passed, as Completed (`docs/process/spec-lifecycle.md`).
 
 Follow `session-rhythm.md` from the top: it carries the fetch-and-branch step, the plan and the PR
 grouping that gate the start, the run-to-completion rule, the two diff frames that gate the push, and
@@ -210,11 +232,15 @@ workflow, with its `--self-test` first.
 
 ## 3. Watch PRs and watch main
 
-`session-rhythm.md` → *Landing the spec*. Nothing here to add.
+`session-rhythm.md` → *Landing the spec*. A session working alone merges its own PR on green; when
+more than one session runs, it sends the orchestrator the PR's link and only the orchestrator merges
+(§7). A merge that changes only spec or doc text gets the local lints and no CI watch.
 
 ## 4. Completion ritual
 
-`completion-ritual.md`, in one pass when a spec is done. Nothing here to add, with one exception.
+`completion-ritual.md`, in one pass, inside the reviewed diff — before the spec goes Unproven, so the
+diff reviews read it. After the real run only the Evidence lines and the status change, and the
+merge after a passed run sets Completed.
 
 🔴 **In the template repo itself, a spec in `template-specs/` is completed by that folder's
 `README.md`, not by the ritual as written.** Most of the ritual's steps write to scaffold files, which
@@ -222,7 +248,9 @@ ship to every derived project; the README says which steps apply and where.
 
 ## 5. Running several agents on one repo
 
-Only when the user asks for it. The default is one spec in flight; this is the deliberate exception.
+Only when the SDD Operator asks for it. The default is one spec in flight; this is the deliberate
+exception. Whenever more than one session runs, one of them is the orchestrator (§7), and only it
+merges and archives: every other session pushes, opens its PR and sends the orchestrator the link.
 `several-agents.md` carries why the remote is serialised, what the lock covers and what the hook
 refuses; `scripts/pr-queue/PROTOCOL.md` carries the four commands, the branch-pattern setting and the
 configuration seams for a project that is not on GitHub.
@@ -231,12 +259,12 @@ Install it once, before launching anyone — `sh scripts/pr-queue/install.sh` (t
 `'<branch-regex>'` defaults to `.`, every branch; a narrowed one fails open the day branch naming
 moves on) — and brief every session from `docs/templates/multi-agent-briefing.md`.
 
-**Running an arc through** is the same exception, and the user asking for the arc is the ask. The
-session told orchestrates: it starts one build session per spec, and at the outset and each time a
+**Running an arc through** is the same exception, and the SDD Operator asking for the arc is the ask,
+and its go-ahead for each spec in it. The session told orchestrates, and merges each PR on green: it starts one build session per spec, and at the outset and each time a
 spec lands it starts every spec now ready without asking, independent specs in parallel and the rest
 one at a time in `arc_order`. It stops and asks if a session ends blocked, without its spec
-landed or waiting on an answer, `main` is red, or the next spec is not `Draft`. `several-agents.md` → *Running an arc
-through* carries what makes a spec ready and two specs independent, installing the queue first, what
+landed or waiting on an answer, `main` is red, or the next spec is not `Ready`. `several-agents.md` → *The orchestrator*
+carries what makes a spec ready and two specs independent, installing the queue first, what
 counts as landed (checked on `origin/main`, never taken from the session's report), archiving
 finished sessions, and the end of the arc.
 
@@ -253,7 +281,60 @@ a refusal before anything was copied: a blank or uncompilable pattern, or a lock
 
 `agent-roles.md` is the authority: each artifact goes to the subagent role from `.claude/agents/`
 that table names. Every role declares `model: inherit`, so every subagent runs on the model that
-started the task; pass no `model` on an Agent call.
+started the task; pass no `model` on an Agent call. A spec's build is not an artifact: it runs in a
+session of its own, which the SDD Operator can open, watch and message.
+
+## 7. Run as orchestrator
+
+When the SDD Operator starts a session to run a project — "run as orchestrator", "onboard this
+project" — or more than one session will work one repo. The orchestrator is the one session that
+merges to `main` and archives sessions; it builds nothing itself. A project worked by one session
+alone has no orchestrator, and that session merges its own PR.
+
+1. **Rename this session `[Orchestrator] <project>` first**, before anything else, so the SDD
+   Operator can tell it from the sessions it will start.
+2. **An empty folder** is scaffolded first: run §0 in full — the scaffold, `git init`, a GitHub
+   remote, language CI — before anything else, and ask the SDD Operator for the system list there
+   (§0 step 3), since that list is its call.
+3. **A scaffolded project**: read `CLAUDE.md` (it imports the router and the session rhythm), then
+   `docs/process/ownership.md` and `docs/process/several-agents.md`. Confirm CI is green on `main`
+   and investigate any failure before starting anything. Install the PR queue
+   (`sh scripts/pr-queue/install.sh`) before the first session starts.
+4. **Bring the method up to date** at each session start: compare this repo's generic parts of
+   `docs/process/`, `docs/templates/` and `scripts/` with this skill's `template/`, and bring over
+   what changed by a normal PR in this repo. A ruling about method made here goes, as well, to the
+   skill's source repository as a PR (`docs/process/ownership.md` → *One source of method across
+   projects*). The skill's installed copy is updated only from a clean checkout of that source's
+   `main`, never from a working copy with a branch open.
+5. **Run the work** by `docs/process/several-agents.md` → *The orchestrator*: one session per spec,
+   each in its own worktree off fresh `origin/main` and briefed from
+   `docs/templates/multi-agent-briefing.md`, since a session knows only its brief and the repo;
+   merge each PR on green, run the gates on `main`, archive the session and confirm its worktree
+   folder is gone. Only the SDD Operator's go-ahead starts a build (`docs/process/ownership.md`).
+6. **Put every fact learned in chat into the repo's docs**, never into memory alone. Memory belongs
+   to one project folder on one machine, and the next orchestrator — on this project or another —
+   starts with none of it (`docs/process/ownership.md` → *Where a ruling goes*).
+
+**Claude desktop app limits.** These are facts about the Claude desktop app, not about the method;
+each one meets a new orchestrator as a failure unless it knows it first:
+
+- A session cannot be started from a turn that another session's message or an automated event
+  began: the app allows only a proposal card, which waits for the SDD Operator's click. Start every
+  session an unattended chain needs while the SDD Operator is still talking to you, and have the
+  later ones wait for your go-ahead message.
+- The wrap-up box's one-line question with buttons goes unread: it strips the context. Ask in the
+  closing message, in plain words, or with the multiple-choice question tool.
+- Leave Remote Control off on every session you start; an active link also blocks archiving, so
+  turn it off before archiving a session.
+
+## 8. Run an evidence session
+
+When a spec will rest on something nobody has measured or opened yet — a source, the data, a tool —
+before the spec is written. Follow `docs/process/authoring-a-spec.md` → *What an evidence session
+does*: one question, one doc in `docs/evidence/` from `docs/templates/evidence-template.md`, every
+fact labelled, the SDD Operator's rulings quoted with date and place, and every unsettled point given
+an owner and a decision. Add its row to `docs/evidence/INDEX.md`. The doc goes through the diff review
+like any other and merges before the spec that cites it, or travels on that spec's branch.
 
 ## spec-lint reference
 
