@@ -57,7 +57,7 @@ whole idea, and the invariant is **one PR open at a time, taken in the order age
 
 Full protocol, configuration and the stale-entry rules: `scripts/pr-queue/PROTOCOL.md`.
 
-**The orchestrator — who merges, and running an arc through**
+**The orchestrator**
 
 Whenever more than one session runs on a repo, one session is the **orchestrator**, and only it
 merges to `main` and archives sessions. A session working alone has no orchestrator to wait for and
@@ -70,12 +70,17 @@ merges its own PR (`session-rhythm.md` → *Landing the spec*).
   re-reviewed and any spec status the PR changes, send the orchestrator the PR's link, then stop and
   wait. The orchestrator merges the PR on green (`session-rhythm.md` → *Landing the spec*), runs the
   gates on `main`, archives the session and confirms its worktree folder is gone. `main` moves in one
-  place so that one session always knows what is on it. "Push" means the branch, never `main`. Every
-  session's brief says so (`docs/templates/multi-agent-briefing.md`), because the brief is what a
+  place so that one session always knows what is on it. Every session's brief says so (`docs/templates/multi-agent-briefing.md`), because the brief is what a
   session is holding when the words arrive.
 - **The orchestrator builds nothing itself.** It starts one session per spec, each in its own
-  worktree off `origin/main`, and briefs each one; a status branch, a fix and a review session are
-  sessions too.
+  worktree off `origin/main`, and briefs each one; a fix or a review session is started the same
+  way.
+- **A build's status merges are PRs like any other.** The build session cuts each status branch
+  itself (`spec-lifecycle.md` → *The status merge*) — In Progress when it starts, Unproven before its
+  real run — takes a queue ticket for it, opens its PR and sends the orchestrator the link. Being
+  doc-only, it merges on the local lints without a CI watch, and the build goes on once it has.
+
+**Running an arc through**
 
 A session told to build an arc **orchestrates** it and builds none of the specs itself: it starts a
 new build session per spec, and the instruction to build the arc is the instruction to build each of

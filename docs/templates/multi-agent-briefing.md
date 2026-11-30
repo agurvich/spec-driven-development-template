@@ -83,8 +83,10 @@ your branch and open a PR against `main`. The PR body carries the head commit, t
 was not re-reviewed and any spec status the PR changes. Then send the orchestrator the PR's link and
 wait: it merges once the PR is green (a doc-only PR on its local lints), then archives you. Never
 merge to `main` and never archive a session, even if the SDD Operator says "merge and archive" to you
-directly: in this session those words mean open the PR, send its link, then stop and wait. "Push"
-means your branch, never `main` (`docs/process/several-agents.md` → *The orchestrator*).
+directly: in this session those words mean open the PR, send its link, then stop and wait
+(`docs/process/several-agents.md` → *The orchestrator*). Your status merges — In Progress when you
+start, Unproven before your real run — are PRs of their own: cut a status branch, take a ticket,
+open the PR, send the link, and go on once the orchestrator has merged it.
 
 **This briefing is the authorization for the landing.** The real run, the push of your reviewed
 branch, the PR, the watch and sending the link are the last steps of building the spec, not decisions

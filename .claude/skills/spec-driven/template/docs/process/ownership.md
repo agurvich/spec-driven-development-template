@@ -6,7 +6,8 @@
 Operator is whoever holds them, a person or an agent. An agent waits for the SDD Operator on these
 decisions:
 
-- calling a spec ready;
+- calling a spec ready, and whether and where a spec is split;
+- the project's list of systems;
 - the go-ahead to start a build, and which build starts while another waits;
 - reopening a Completed spec;
 - whether a run is repeated after `main` moved;
@@ -18,7 +19,8 @@ An agent decides everything else on its own.
 
 The SDD Operator is told only its decisions, and what it asked for once it is done. Each decision
 goes to it in plain words, one at a time, with the options and a recommendation, asked with the
-question tool (`session-rhythm.md`). A miss is not answered with a new rule, lint or process unless
+question tool (`session-rhythm.md`); every number in it is read off the output that produced it,
+never recalled. A miss is not answered with a new rule, lint or process unless
 the SDD Operator asks for one; a review finding in code is a different case (`reviewer-contract.md`).
 
 **Who owns each rule.** Every tool, template and part of `docs/process/` belongs to one spec. This

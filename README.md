@@ -118,14 +118,14 @@ at `docs/specs/SPEC-XXX-<name>.md` and are the unit of work here.
 A spec is one coherent slice of behavior, not a feature's entire surface. Aim for three to six
 functional requirements; past eight, the repair is a second spec beside it, recorded as an *arc*
 (defined below), not a longer first one. Requirement IDs are spec-local, so the second spec restarts at FR-001 and
-dependencies are cited as "SPEC-003 FR-002" rather than by a bare number.
+dependencies are cited as "SPEC-api-003 FR-002" rather than by a bare number.
 
 **Fresh-context review.** Handing an artifact to a Claude session that has not seen it being made,
 and asking it to find problems. This matters because an agent reviewing its own work treats its own
 output as intended and rubber-stamps it. In practice the reviewer is either a new session or a
 **subagent** — a helper session the main one spawns, with its own blank context.
 
-**Agent roles.** The main session is an *orchestrator*: it hands each artifact to a subagent in the
+**Agent roles.** The session working a task hands each artifact to a subagent in the
 role the job calls for — `spec-author` writes specs and docs, `reviewer` reviews, `implementer` plans
 and builds, `scout` enumerates — from a table in `docs/process/agent-roles.md`. Every role declares
 `model: inherit`, so every subagent runs on the model that started the task.
@@ -155,7 +155,8 @@ every script, and a line it cannot classify fails rather than being skipped.
 
 **spec-lint.** A small shell script (`scripts/spec-lint.sh`) that checks specs mechanically. It
 **fails** a spec whose frontmatter is malformed or inconsistent (an id that does not match its
-filename, a status outside Draft / In Progress / Completed, a dependency on a spec that does not
+filename or names no system on the project's list, a status outside Planned / Ready / In Progress /
+Unproven / Completed (Draft and Blocked are never written on `main`), a dependency on a spec that does not
 exist, an ambiguous arc order), a spec missing a required section, or one carrying an "Open
 Questions"/"Checkpoint" heading, and
 **warns** on unfilled template placeholders, on a spec with requirements but no acceptance criteria
@@ -228,7 +229,7 @@ comes to you with options and a recommendation.
 Blocked (Ready, but waiting on a spec it depends on), Ready (you called it ready), In Progress (being
 built), Unproven (built and reviewed, its real run pending) and Completed (its run passed and it
 merged). Draft and Blocked never appear on `main`. Every spec's id names its system,
-`SPEC-<system>-NNN`, from a closed list you set (`docs/process/spec-lifecycle.md`).
+`SPEC-<system>-NNN`, from a closed list you set (`docs/process/authoring-a-spec.md`).
 
 The full method, with the reasoning behind each rule, is in [`docs/process/`](docs/process/INDEX.md),
 one file per part. The router and the session rhythm load with `CLAUDE.md`; the rest is pulled when
@@ -251,10 +252,9 @@ the router's table says.
    which is why the shipped copy is inert. Until you do this, "green CI" in your project means only
    that spec-lint passed — and spec-lint knows nothing about your code. (`docs-lint` runs locally
    before a push, not in CI.)
-5. **Delete the mirror machinery and the template's own specs.** Remove `scripts/check-mirror.sh`,
+5. **Delete the mirror machinery.** Remove `scripts/check-mirror.sh`,
    `scripts/check-mirror-test.sh`, `scripts/sync-from-skill.sh`,
-   `.github/workflows/check-mirror.yml`, `scripts/signal-test.sh`, `.claude-plugin/` and
-   `template-specs/`. The first four keep *this* template's two copies of the scaffold in step: the
+   `.github/workflows/check-mirror.yml`, `scripts/signal-test.sh` and `.claude-plugin/`. The first four keep *this* template's two copies of the scaffold in step: the
    mirror check, the test of that check, the script that copies one over the other, and the workflow
    that runs them. In your project the check will fail, because it compares the root files against
    the copy inside the skill, so it goes red the moment you customize `CLAUDE.md` in step 2.
@@ -263,8 +263,8 @@ the router's table says.
    thing that runs it, and its job is to check this template's own scripts, which reach you already
    checked.
    `.claude-plugin/` publishes this template's skill, which your project does not do.
-   `template-specs/` holds the specs for changes to the template itself; your project's specs go in
-   `docs/specs/`. If you use the plugin (see *Making the skill available*), delete
+   Keep the tooling specs in `docs/specs/` (`SPEC-tooling-*`): they own the method your project runs
+   by. If you use the plugin (see *Making the skill available*), delete
    `.claude/skills/spec-driven/` too, so the project does not carry a second copy that goes stale;
    otherwise keep it — that's the skill Claude uses.
 6. Trim `docs/best-practices/` to the domains you actually use — a Python library doesn't need the
@@ -480,7 +480,7 @@ Claude Code you can also invoke it directly with `/spec-driven`.
 | Measure before a spec | "Run an evidence session on &lt;question&gt;." | Answers one question from the data, a source or the repo, in one doc under `docs/evidence/`, every fact labelled Measured, Read, Reasoned, Estimate or From memory. |
 | Build a spec | "Build SPEC-api-007." | Marks it In Progress on `main`, plans from the spec's phases, gets the plan and the PR grouping reviewed, builds on a branch straight through, then runs it for real before it merges. |
 | Run a project | "Run as orchestrator." | Renames itself `[Orchestrator] <project>`, scaffolds or reads the project, installs the PR queue, starts one session per spec, and alone merges their PRs. |
-| Review work | "Review this branch against SPEC-007 in a fresh context." | Runs **two** reviews in **different frames**, each in its own session or subagent, against the acceptance criteria and the relevant rulebooks — before the push, so the branch reaches GitHub already reviewed. |
+| Review work | "Review this branch against SPEC-api-007 in a fresh context." | Runs **two** reviews in **different frames**, each in its own session or subagent, against the acceptance criteria and the relevant rulebooks — before the push, so the branch reaches GitHub already reviewed. |
 | Finish a spec | "Run the completion ritual for SPEC-api-007." | Writes the delivery note and inventory row inside the reviewed diff; sets Completed once the real run has passed. |
 | Build a whole arc | "Build the stability arc." | Orchestrates: starts a build session for each spec as it becomes ready, without asking, independent specs in parallel and the rest in order. Stops and asks if a session ends blocked, `main` goes red, or the next spec isn't ready to build. |
 | Run several at once | "Set up the PR queue and brief three agents for SPEC-api-007, SPEC-api-008 and SPEC-api-009." | Installs the queue, writes a briefing per session from the template, and tells each one to take its turn on the remote rather than push when ready. |
@@ -561,14 +561,14 @@ it, so that a check which has stopped firing is noticed, and CI runs it before t
 | `scripts/pr-queue/install-test.sh` | **POSIX** fixture corpus for the installer — its refusals, its enforcement summary, and what it does to a hook that is already there — built in throwaway repos under `$TMPDIR`. Run it whenever you change `install.sh`. | Claude |
 | `scripts/pr-queue/PROTOCOL.md` | The protocol the agents read: the four commands, what the lock covers, the configuration seams, and the stale-entry rules. | Claude (multi-agent runs) |
 | `scripts/sync-from-skill.sh` | Maintenance for **this template repo only** — regenerates the root scaffold from the skill's canonical copy. Delete it in a derived project. | Maintainers of this template |
-| `scripts/check-mirror.sh` | Maintenance for **this template repo only** — fails if the root scaffold has drifted from the canonical copy, in either direction. Two lists in the script name what is root-only by design and so exempt: exact files, and whole directories (`template-specs/` is the one entry). Each entry is checked too — it must be written exactly as git lists the path (an entry such as `./README.md` or `template-specs/` is refused by name rather than silently matching nothing), a listed file must exist and be a file rather than a directory, a listed directory must hold a tracked file, and the payload must ship nothing under it. Delete it in a derived project, where customizing `CLAUDE.md` makes it fail by design. | CI + maintainers |
+| `scripts/check-mirror.sh` | Maintenance for **this template repo only** — fails if the root scaffold has drifted from the canonical copy, in either direction. Two lists in the script name what is root-only by design and so exempt: exact files, and whole directories (`.claude-plugin/` is the one entry). Each entry is checked too — it must be written exactly as git lists the path (an entry such as `./README.md` or `.claude-plugin/` is refused by name rather than silently matching nothing), a listed file must exist and be a file rather than a directory, a listed directory must hold a tracked file, and the payload must ship nothing under it. Delete it in a derived project, where customizing `CLAUDE.md` makes it fail by design. | CI + maintainers |
 | `scripts/check-mirror-test.sh` | Maintenance for **this template repo only** — the **POSIX** fixture corpus for the mirror check. A check that is only ever run on a healthy repository can stop working without anyone noticing, so this builds a small throwaway git repository for each problem the check can report and each reason it can give for refusing to run, and asserts the exact message each one produces. It also covers cases the check must leave alone, such as an untracked file or the skill's own `SKILL.md`. It then runs a **mutation sweep**: it works through a list of the script's checks, breaks each one in a copy of the script, and requires every case named for that check to fail. The sweep knows only the checks on its list, so it shows that those are tested and says nothing about a check added without a line there. Run it whenever you change `check-mirror.sh`. Delete it in a derived project. | CI + maintainers |
 | `scripts/signal-test.sh` | Maintenance for **this template repo only** — every script under `scripts/` with a `trap` must end its signal handling with one column-0 `trap 'exit N' HUP INT PIPE TERM`, trap no signal after it or off column 0, and exit with that N on each of the four. A script with no trap is not checked. A handler that only cleans up lets the shell resume after it; an untrapped signal kills dash without its EXIT trap. `--self-test` runs it against fixtures, one per way of breaking the rule. Delete it in a derived project. | CI + maintainers |
 | `scripts/stats/build_stats.py` | The **stats page**: one command that reads the repo (specs and their statuses, Blocked worked out, each In Progress and Unproven spec's branch and run, a timeline, repo numbers and a commit heatmap) and writes a static page. Reads only. Python 3 standard library — the scaffold's one non-`sh` tool. | You + CI |
 | `tests/stats/` | The stats page's `unittest` suite, built on throwaway repos. | CI + you |
 | `.github/workflows/stats-pages.yml` | Builds the stats page and publishes it to GitHub Pages on pushes to `main` — only once the repository variable `STATS_PAGES` is `on`, so a repo without Pages stays green. | CI |
 | `.github/workflows/spec-lint.yml` | Runs the spec-lint corpus and then spec-lint, on pull requests and pushes to `main` that touch `docs/specs/`, the spec template, the lint script, the frontmatter reader, its corpus, or the workflow itself. | CI |
-| `.github/workflows/check-mirror.yml` | Runs the mirror check's corpus, then the mirror check, the signal test and spec-lint over `template-specs/` on every pull request and push to `main`, in **this template repo only**. The corpus runs first because a passing mirror check shows only that this repository passes, while the corpus shows that each check can still fail. The template's own specs are linted here because `spec-lint.yml` is part of the scaffold and is filtered to `docs/specs/`. Deliberately not path-filtered — the failure it exists to catch is a change in a path nobody thought to list. Delete it in a derived project. | CI |
+| `.github/workflows/check-mirror.yml` | Runs the mirror check's corpus, then the mirror check and the signal test on every pull request and push to `main`, in **this template repo only**. The corpus runs first because a passing mirror check shows only that this repository passes, while the corpus shows that each check can still fail. The template's own specs are linted here because `spec-lint.yml` is part of the scaffold and is filtered to `docs/specs/`. Deliberately not path-filtered — the failure it exists to catch is a change in a path nobody thought to list. Delete it in a derived project. | CI |
 | `.github/workflows/ci.yml.example` | **Inert** template for your language's formatter, linter, type-checker and tests (Node and Python jobs included). The `.example` extension means GitHub never runs it; you turn it into a real `ci.yml` at setup. | CI (once you fill it in) |
 | `.github/pull_request_template.md` | PR checklist restating the rules: maps to the plan, no new open questions, **both framed pre-push reviews done**, gates green, owed criteria named, watch to green. | You + Claude |
 | `.claude/rules/*.md` | **Path-scoped pointers**, one per governed tree, of two kinds: the process kind (specs, delivery docs, the register, the process, the PR queue, the agents, the rulebooks, the architecture doc), which says which process part to read first, and `decisions-<area>.md`, one per decision area that declares what it governs, which says to read that area's fences in the generated index first. Each fires when Claude reads or edits a matching file — with a file tool, or a one-file shell read with no pipe or redirect (`docs/process/INDEX.md` says which). A backstop for a session that forgot, not the mechanism. | Claude Code (on read or edit) |
@@ -578,7 +578,6 @@ it, so that a check which has stopped firing is noticed, and CI runs it before t
 | `.claude/skills/spec-driven/README.md` | Human-facing note on what the skill folder contains and how to install it. | You |
 | `.claude/skills/spec-driven/template/` | The **canonical copy** of the whole scaffold (see below). | The skill |
 | `.gitignore` | OS and editor cruft, plus common Node and Python build artifacts. | Git |
-| `template-specs/` | The specs for changes to **this template itself**, kept apart from `docs/specs/` because that directory is part of the scaffold and a spec there would ship into every project created from the template. Root-only: the skill's payload has no copy, and the mirror check exempts the directory. Its `README.md` says how the specs are linted and where their delivery documents go. **This template repo only** — delete it in a derived project. | Maintainers of this template |
 | `.claude-plugin/marketplace.json` | Publishes this repository as a Claude Code **plugin marketplace** with one plugin, `spec-driven`: the skill at `.claude/skills/spec-driven/`, with its `source` set to that directory, so the plugin root holds only `SKILL.md`, `README.md` and the `template/` payload the skill scaffolds from. Rooting it there rather than at the repository root is load-bearing: `.claude/skills/` is not a directory a plugin scans, so a plugin rooted at the repository with no `skills` list loads no skill at all, and `claude plugin validate` still passes. It also keeps the plugin small, because a plugin loads `commands/`, `agents/`, `hooks/hooks.json`, `.mcp.json`, `bin/` and similar directories from its root, so a repository-rooted plugin would ship anything later added at the top of this repo to everyone who installed it. **This template repo only** — delete it in a derived project. | Claude Code (plugin install) |
 
 ## Why the scaffold exists in two places
@@ -602,12 +601,11 @@ situation, editing the root copy and copying it back into the skill is fine. Wha
 two end up identical and both are committed.)
 
 **Never hand-edit the root `docs/`, `CLAUDE.md`, or `.github/` in this repository** — they are
-generated. The next sync silently discards your change and then reports success. Eight files and one
-directory at the root are *not* mirrored, because they can't be: `README.md`, `.gitignore`,
-`.claude-plugin/marketplace.json`, the four maintenance scripts (`sync-from-skill.sh`,
-`check-mirror.sh`, `check-mirror-test.sh` and `signal-test.sh`),
-`.github/workflows/check-mirror.yml`, and the `template-specs/` directory, which holds the specs for
-changes to this template itself. Those you edit directly.
+generated. The next sync silently discards your change and then reports success. Seven files and one
+directory at the root are *not* mirrored, because they can't be: `README.md`, `.gitignore`, the four
+maintenance scripts (`sync-from-skill.sh`, `check-mirror.sh`, `check-mirror-test.sh` and
+`signal-test.sh`), `.github/workflows/check-mirror.yml`, and the `.claude-plugin/` directory, which
+publishes the skill. Those you edit directly.
 
 **CI checks the mirror**, in both directions, because the two failures are different:
 
@@ -669,7 +667,6 @@ which is which tells you what breaks silently if you skip a step.
 | The root scaffold matches the skill's canonical copy | `check-mirror.sh` (CI **and** local pre-push — the other gates cannot see the mirror) |
 | The mirror check's own checks still fire | `check-mirror-test.sh` (CI, before the mirror check, **this template repo only**) — a fixture per finding, per refusal message and per exemption, each asserting its own message, plus a sweep that breaks each check on its list in turn and requires the cases named for it to fail. A check with no line in the sweep is not covered by it |
 | Every script with a `trap` exits on a signal rather than resuming | `signal-test.sh` (CI, in the check-mirror workflow, **this template repo only**) |
-| The template's own specs, in `template-specs/`, pass spec-lint | `spec-lint.sh template-specs` (CI, in the check-mirror workflow, **this template repo only**) |
 | Your language's own quality gates | the `ci.yml` you create from `ci.yml.example` |
 
 The rows enforced only by documents are the ones worth reading `docs/process/` for. They hold because the router and the session rhythm load with `CLAUDE.md` every session and the
@@ -745,10 +742,7 @@ repair depends on it. `MISSING`, `DIFFERS` or `MODE` after a *payload* edit mean
 *root* edit means you hand-edited a generated file, and syncing would discard your work and then
 report green: move the change into `.claude/skills/spec-driven/template/` first, then sync.
 (`MISSING` has only the one cause — a payload file absent from the root — so sync is always its
-repair.) One root edit is repaired the other way: bookkeeping for one of the template's own specs —
-an inventory row, a line in `CLAUDE.md`, or a new decision file, which reports as `ORPHAN` — is
-reverted, not moved, because moving it ships this template's records to every derived project
-(`template-specs/README.md`).
+repair.)
 `ORPHAN` means a root file has no counterpart in the payload, usually left behind by a deletion —
 remove it by hand, restore it to the payload if the deletion was a mistake, or, if it's genuinely
 root-only, add it to `ROOT_ONLY` in the script or keep it under a directory listed in
@@ -786,8 +780,7 @@ delete it. That check exists to keep the template's own two copies of the scaffo
 project has one scaffold, and customizing `CLAUDE.md` or `docs/` makes the root differ from the copy
 bundled in the skill. Remove `scripts/check-mirror.sh`, `scripts/check-mirror-test.sh`,
 `scripts/sync-from-skill.sh`, `.github/workflows/check-mirror.yml` and `scripts/signal-test.sh`,
-along with `.claude-plugin/`, which publishes this template's skill, and `template-specs/`, which
-holds the template's own specs and is linted only by that workflow. `scripts/signal-test.sh` would
+along with `.claude-plugin/`, which publishes this template's skill. `scripts/signal-test.sh` would
 not fail in your project; it goes because that workflow is the only thing that runs it. This is the
 same list as step 5 of the Quick start, which gives the reason for each item. Keep the rest of `.claude/skills/spec-driven/` unless you use the plugin.
 

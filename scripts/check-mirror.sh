@@ -58,8 +58,7 @@ PAYLOAD_PREFIX='.claude/skills/spec-driven/template'
 SKILL_TEMPLATE="$ROOT/$PAYLOAD_PREFIX"
 
 # Root files that are deliberately NOT mirrored, one per line, because they
-# cannot be: the first two describe this repo rather than the scaffold, the third
-# publishes this repo's skill as a Claude Code plugin, the next four are the
+# cannot be: the first two describe this repo rather than the scaffold, the next four are the
 # mirror machinery itself — the sync, this check, its fixture corpus and the
 # workflow that runs them — which by definition is not part of what it mirrors
 # (a scaffolded repo has no payload, so it needs none of them), and the last
@@ -84,7 +83,6 @@ SKILL_TEMPLATE="$ROOT/$PAYLOAD_PREFIX"
 # deletions passing silently.
 ROOT_ONLY='README.md
 .gitignore
-.claude-plugin/marketplace.json
 scripts/sync-from-skill.sh
 scripts/check-mirror.sh
 scripts/check-mirror-test.sh
@@ -101,22 +99,20 @@ scripts/signal-test.sh'
 # that is root-only as a whole and cannot live in the scaffold, not a
 # convenience for a file that could go in ROOT_ONLY.
 #
-#   template-specs   the specs for changes to this template itself. They cannot
-#                    live in docs/specs/, because that directory is part of the
-#                    scaffold: a spec there would ship into every project
-#                    created from the template, and the root's generated
-#                    docs/specs/index.yaml would differ from the payload's.
+#   .claude-plugin   publishes this repo's skill as a Claude Code plugin
+#                    marketplace. A scaffolded project is not a marketplace, so
+#                    nothing under it can ship in the scaffold.
 #
 # Three things keep a well-formed entry honest. The match is a path prefix ending at the
-# slash, so `template-specs` exempts neither a sibling directory
-# `template-specs-old/` nor a file `template-specs.md`. An entry must hold at
+# slash, so `.claude-plugin` exempts neither a sibling directory
+# `.claude-plugin-old/` nor a file `.claude-plugin.md`. An entry must hold at
 # least one tracked file at the root, for the same reason a ROOT_ONLY entry
 # must exist. And the payload must track nothing under the same path: a
 # directory cannot be both exempt at the root and shipped in the scaffold,
 # because the forward walk would then demand a root copy of a file the reverse
 # walk has been told not to look at. The last two are checked below, and each
 # failure counts as drift.
-ROOT_ONLY_DIRS='template-specs'
+ROOT_ONLY_DIRS='.claude-plugin'
 
 # --- both lists must be written the way git prints a path -------------------
 # First, before anything reads the lists and before anything is asked of the

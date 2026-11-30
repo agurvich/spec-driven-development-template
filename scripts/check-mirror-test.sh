@@ -841,7 +841,7 @@ malformed malformed-file-glob-question   ROOT_ONLY      '@?'       "$E_GLOB"
 # matched as a whole component by wrapping the entry in a slash on BOTH sides. The leading slash is
 # what catches a component at the start, the trailing slash one at the end, and a bare `.` or `..`
 # needs both. The cases above only ever put the component at the start or in the middle, so a gate
-# that lost the trailing slash passed all of them and went back to reporting `template-specs/.` as
+# that lost the trailing slash passed all of them and went back to reporting `.claude-plugin/.` as
 # a STALE EXEMPTION. So: each of the two components, in each of the four positions.
 malformed malformed-file-leading-two-dots ROOT_ONLY      '../@'    "$E_DOT"
 malformed malformed-file-middle-dot       ROOT_ONLY      'sub/./@' "$E_DOT"

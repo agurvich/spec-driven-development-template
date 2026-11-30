@@ -197,10 +197,9 @@ there until the SDD Operator calls it ready. Fill in its frontmatter (`docs/proc
 `sh scripts/gen-index.sh` — the spec index is generated, never edited — and `sh scripts/spec-lint.sh`
 before handing off.
 
-🔴 **In the template repo itself, its own specs live in `template-specs/`, not `docs/specs/`,** and
-that folder's `README.md` governs them. There is no index to regenerate, and the lint is
-`sh scripts/spec-lint.sh template-specs`: the bare command reads the empty `docs/specs/` and exits 0
-over nothing.
+🔴 **In the template repo itself, its specs are the tooling specs that ship with the scaffold:**
+edit them under `template/docs/specs/`, sync, and regenerate the index at the root and copy it into
+the payload (or regenerate in both), since `docs/specs/` is mirrored like the rest.
 
 ## 2. Build a spec (plan-gated)
 
@@ -219,10 +218,7 @@ for a change that removes things.
 
 🔴 **In the template repo itself, `sh scripts/check-mirror.sh` is a pre-push gate too.** CI runs it,
 the scaffold's own `CLAUDE.md` cannot name it (derived projects delete it), and every edit under
-`template/` owes a `sh scripts/sync-from-skill.sh` before it passes. When the spec being built is one
-of the template's own (`template-specs/`), `sh scripts/spec-lint.sh template-specs` is a pre-push gate
-as well: the bare `sh scripts/spec-lint.sh` reads the empty `docs/specs/` and exits 0 over nothing.
-And when the change touches `scripts/check-mirror.sh` itself, `sh scripts/check-mirror-test.sh` is a
+`template/` owes a `sh scripts/sync-from-skill.sh` before it passes. And when the change touches `scripts/check-mirror.sh` itself, `sh scripts/check-mirror-test.sh` is a
 pre-push gate: it is that check's fixture corpus and mutation sweep, CI runs it before the mirror
 check, and it is root-only, so the scaffold's `CLAUDE.md` cannot name it either. A check added to
 `check-mirror.sh` owes that file a case and a plant — the sweep breaks only the checks it has a
@@ -242,9 +238,8 @@ more than one session runs, it sends the orchestrator the PR's link and only the
 diff reviews read it. After the real run only the Evidence lines and the status change, and the
 merge after a passed run sets Completed.
 
-🔴 **In the template repo itself, a spec in `template-specs/` is completed by that folder's
-`README.md`, not by the ritual as written.** Most of the ritual's steps write to scaffold files, which
-ship to every derived project; the README says which steps apply and where.
+🔴 **In the template repo itself, the ritual's edits go under `template/` and are synced**, because
+the tooling specs, their delivery docs and the ownership table ship to every derived project.
 
 ## 5. Running several agents on one repo
 
@@ -263,7 +258,7 @@ moves on) — and brief every session from `docs/templates/multi-agent-briefing.
 and its go-ahead for each spec in it. The session told orchestrates, and merges each PR on green: it starts one build session per spec, and at the outset and each time a
 spec lands it starts every spec now ready without asking, independent specs in parallel and the rest
 one at a time in `arc_order`. It stops and asks if a session ends blocked, without its spec
-landed or waiting on an answer, `main` is red, or the next spec is not `Ready`. `several-agents.md` → *The orchestrator*
+landed or waiting on an answer, `main` is red, or the next spec is not `Ready`. `several-agents.md` → *Running an arc through*
 carries what makes a spec ready and two specs independent, installing the queue first, what
 counts as landed (checked on `origin/main`, never taken from the session's report), archiving
 finished sessions, and the end of the arc.
@@ -319,13 +314,9 @@ alone has no orchestrator, and that session merges its own PR.
 each one meets a new orchestrator as a failure unless it knows it first:
 
 - A session cannot be started from a turn that another session's message or an automated event
-  began: the app allows only a proposal card, which waits for the SDD Operator's click. Start every
-  session an unattended chain needs while the SDD Operator is still talking to you, and have the
-  later ones wait for your go-ahead message.
-- The wrap-up box's one-line question with buttons goes unread: it strips the context. Ask in the
-  closing message, in plain words, or with the multiple-choice question tool.
-- Leave Remote Control off on every session you start; an active link also blocks archiving, so
-  turn it off before archiving a session.
+  began: the app allows only a proposal card, which waits for the SDD Operator's click.
+- The wrap-up box's one-line question with buttons goes unread: it strips the context.
+- Remote Control stays off on every session you start.
 
 ## 8. Run an evidence session
 

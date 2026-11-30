@@ -97,7 +97,7 @@ all four before the first push.
 **Landing the spec — the real run, then the merge**
 - **When the diff reviews have passed, the real run comes before the merge.** Set Unproven by a
   status merge, rebase the build branch onto `main`, run the spec's real run there and record it in
-  its Evidence section; the branch merges only once the run has passed, as Completed
+  its Evidence section, then push; the branch merges only once the run has passed, as Completed
   (`spec-lifecycle.md` → *The real run*). The completion edits are already in the reviewed diff
   (`completion-ritual.md`).
 - **The instruction to build the spec is the authorization for everything in this section.** A
@@ -108,7 +108,8 @@ all four before the first push.
   product-changing call or a permission the harness refuses; say which, and ask with the question tool.
 - **A branch reaches the remote already reviewed.** If a review round happens after a push anyway,
   its fixes are committed and reviewed locally before the next push.
-- **Every PR is watched to completion** — never open a PR and walk away — and merges only on green.
+- **Every PR is watched to completion** — never open a PR and walk away — and merges only on green,
+  except a doc-only one, which merges on its local lints (below).
 - **Key the watch on the current head sha, never a bare `gh pr checks --watch`** — it can exit clean
   against the **previous** commit's checks. `gh pr view <n> --json headRefOid,statusCheckRollup`
   returns the sha and the checks against it in one call.

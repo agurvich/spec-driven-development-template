@@ -52,8 +52,8 @@ the purpose after reading this section alone.
   maps to a single unit of testable work. Use sequential IDs so you can
   reference them in prompts: "implement FR-001 through FR-003 only."
 
-  Size: aim for 3-6 FRs. Past 8, split into a second spec and record the
-  pair as an arc (arc and arc_order in both specs' frontmatter) - don't
+  Size: aim for 3-6 FRs. Past 8, propose a split into a second spec and
+  record the pair as an arc (arc and arc_order in both specs' frontmatter) - don't
   grow this one. The second spec restarts at FR-001; IDs are spec-local.
 
   spec-lint WARNS above 8 rather than failing, because a genuinely
